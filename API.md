@@ -7,7 +7,7 @@ TrackPlayer.onReady(function() {
     // The API is ready
 });
 ```
-This usually takes a less than a second.
+This usually takes less than a second.
 
 In Android, this is required to wait until the service is started. If it's already started, the callback is called immediately.
 
@@ -31,8 +31,15 @@ TrackPlayer.load(id, {
     url: 'http://example.com/media.mp3', // Load remote media
     url: require('./media.mp4'), // Load local media
 
-    type: 'default', // ExoPlayer only [default, dash, hls, smoothstreaming]
-    useragent: 'ReactNative' // ExoPlayer only
+    type: 'default', // ExoPlayer only [default, dash, hls, smoothstreaming] (Optional)
+    useragent: 'ReactNative', // ExoPlayer only (Optional)
+    
+    // Set cache to "null" or "undefined" to disable it
+    cache: {
+        id: 'd268', // The unique ID for this media to be used for cache (Optional)
+        maxFiles: 10, // The maximum amount of files (Optional)
+        maxSize: 1024 // The maximum total size in megabytes (Optional)
+    }
 }, function() {
     // Loaded! It's now ready to play
 });
