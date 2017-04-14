@@ -1,0 +1,369 @@
+## Summary
+
+* [Constants](#constants)
+  * [State](#state)
+  * [Rating](#rating)
+  * [Capability](#capability)
+* [Functions](#functions)
+* [Events](#events)
+  * [Media Controls](#media-controls)
+  * [Player](#player)
+  * [Remote](#remote)
+
+## Constants
+### State
+#### `STATE_NONE`
+State indicating that no media is currently loaded
+#### `STATE_PLAYING`
+State indicating that the player is currently playing
+#### `STATE_PAUSED`
+State indicating that the player is currently paused
+#### `STATE_STOPPED`
+State indicating that the player is currently stopped
+#### `STATE_BUFFERING`
+State indicating that the player is currently buffering
+
+### Rating
+#### `RATING_HEART`
+Rating type indicating "with heart" or "without heart", its value is a `boolean`.
+#### `RATING_THUMBS_UP_DOWN`
+Rating type indicating "thumbs up" or "thumbs down", its value is a `boolean`.
+#### `RATING_3_STARS`
+Rating type indicating 0 to 3 stars, its value is a `number` of stars.
+#### `RATING_4_STARS`
+Rating type indicating 0 to 4 stars, its value is a `number` of stars.
+#### `RATING_5_STARS`
+Rating type indicating 0 to 5 stars, its value is a `number` of stars.
+#### `RATING_PERCENTAGE`
+Rating type indicating percentage, its value is a `number`.
+
+### Capability
+#### `CAPABILITY_PLAY`
+Capability indicating the ability to play
+#### `CAPABILITY_PAUSE`
+Capability indicating the ability to pause
+#### `CAPABILITY_STOP`
+Capability indicating the ability to stop
+#### `CAPABILITY_SEEK_TO`
+Capability indicating the ability to seek to a position in the timeline
+#### `CAPABILITY_SKIP_TO_NEXT`
+Capability indicating the ability to skip to the next track
+#### `CAPABILITY_SKIP_TO_PREVIOUS`
+Capability indicating the ability to skip to the previous track
+#### `CAPABILITY_SET_RATING`
+Capability indicating the ability to set the rating value based on the rating type
+
+## Functions
+#### `onReady(callback)`
+Waits for the module to prepare and initialize
+
+| Param     | Type       | Description          |
+| --------- | ---------- | -------------------- |
+| callback  | `function` | The callback which will be called when the module is ready |
+
+#### `setOptions(data)`
+Sets the configuration to customize the module
+
+| Param     | Type       | Description          |
+| --------- | ---------- | -------------------- |
+| data      | `object`   | The data |
+| data.ratingType | Rating Constant | The rating type |
+| data.maxArtworkSize | `number` | The maximum width or height that the artwork must have |
+| data.capabilities | `array` of Capability Constants | The media controls that will be enabled |
+| data.icon | Resource Object | The notification icon |
+| data.playIcon | Resource Object | The play icon |
+| data.pauseIcon | Resource Object | The pause icon |
+| data.stopIcon | Resource Object | The stop icon |
+| data.previousIcon | Resource Object | The previous icon |
+| data.nextIcon | Resource Object | The next icon |
+| data.color | `number` | The notification color in ARGB hex |
+| data.cast | `object` | The Chromecast configuration |
+| data.cast.enabled | `boolean` | Whether the Chromecast support will be enabled |
+| data.cast.id | `string` | Chromecast application id, set to null to use the default one |
+
+#### `createPlayer()`
+Creates a local player
+
+**Returns:** `Promise<number>` The player ID
+
+#### `setMain(id)`
+Sets the main player. This player will be used for metadata and will be the target of media buttons.
+Setting the main player is only required for background mode.
+
+| Param   | Type     | Description   |
+| ------- | -------- | ------------- |
+| id      | `number` | The player id |
+
+#### `destroy(id)`
+Destroys a player, cleaning up its components. After executing this function, you can't use this player anymore.
+
+| Param   | Type     | Description   |
+| ------- | -------- | ------------- |
+| id      | `number` | The player id |
+
+#### `load(id, track)`
+Loads a track and prepares it.
+
+**Returns:** `Promise`
+
+| Param | Type     | Description   |
+| ----- | -------- | ------------- |
+| id    | `number` | The player id |
+| track | Track Structure | The track that will be loaded |
+
+#### `add(id, insertBeforeId, tracks)`
+Adds an array of tracks to the queue.
+
+**Returns:** `Promise`
+
+| Param   | Type     | Description   |
+| ------- | -------- | ------------- |
+| id      | `number` | The player id |
+| insertBeforeId | `string` | The ID of the track that will be located immediately after the inserted tracks |
+| tracks | `array` of Track Structures | The tracks that will be added |
+
+#### `remove(id, tracks)`
+Removes an array of tracks from the queue
+
+**Returns:** `Promise`
+
+| Param  | Type     | Description   |
+| ------ | -------- | ------------- |
+| id     | `number` | The player id |
+| tracks | `array` of track IDs | The tracks that will be removed |
+
+#### `skip(id, track)`
+Skips to a track ID
+
+**Returns:** `Promise`
+
+| Param  | Type     | Description   |
+| ------ | -------- | ------------- |
+| id     | `number` | The player id |
+| track  | `string` | The track id  |
+
+#### `skipToNext(id)`
+Skips to the next track in the queue
+
+**Returns:** `Promise`
+
+| Param  | Type     | Description   |
+| ------ | -------- | ------------- |
+| id     | `number` | The player id |
+
+
+#### `skipToPrevious(id)`
+Skips to the previous track in the queue
+
+**Returns:** `Promise`
+
+| Param  | Type     | Description   |
+| ------ | -------- | ------------- |
+| id     | `number` | The player id |
+
+#### `reset(id)`
+Resets the player unloading the current track and clearing the queue.
+
+| Param  | Type     | Description   |
+| ------ | -------- | ------------- |
+| id     | `number` | The player id |
+
+#### `play(id)`
+Plays or resumes the current track.
+
+| Param  | Type     | Description   |
+| ------ | -------- | ------------- |
+| id     | `number` | The player id |
+
+#### `pause(id)`
+Pauses the current track.
+
+| Param  | Type     | Description   |
+| ------ | -------- | ------------- |
+| id     | `number` | The player id |
+
+#### `stop(id)`
+Stops the current track.
+
+| Param  | Type     | Description   |
+| ------ | -------- | ------------- |
+| id     | `number` | The player id |
+
+#### `seekTo(id, seconds)`
+Seeks to a specified time position
+
+| Param   | Type     | Description   |
+| ------- | -------- | ------------- |
+| id      | `number` | The player id |
+| seconds | `number` | The position in seconds |
+
+#### `setVolume(id, volume)`
+Sets the volume of the player
+
+| Param  | Type     | Description   |
+| ------ | -------- | ------------- |
+| id     | `number` | The player id |
+| volume | `number` | The volume in a range from 0 to 1 |
+
+#### `getCurrentTrack(id, callback)`
+Gets the current track of the player
+
+| Param    | Type       | Description   |
+| -------- | ---------- | ------------- |
+| id       | `number`   | The player id |
+| callback | `function(string)` | The callback that will receive the track ID |
+
+#### `getDuration(id, callback)`
+Gets the duration of the current track
+
+| Param    | Type       | Description   |
+| -------- | ---------- | ------------- |
+| id       | `number`   | The player id |
+| callback | `function(number)` | The callback that will receive the duration in seconds |
+
+
+#### `getPosition(id, callback)`
+Gets the position of the current track
+
+| Param    | Type       | Description   |
+| -------- | ---------- | ------------- |
+| id       | `number`   | The player id |
+| callback | `function(number)` | The callback that will receive the position in seconds |
+
+#### `getBufferedPosition(id, callback)`
+Gets the buffered position of the current track
+
+| Param    | Type       | Description   |
+| -------- | ---------- | ------------- |
+| id       | `number`   | The player id |
+| callback | `function(number)` | The callback that will receive the position in seconds |
+
+
+#### `getState(id, callback)`
+Gets the state of the current track
+
+| Param    | Type       | Description   |
+| -------- | ---------- | ------------- |
+| id       | `number`   | The player id |
+| callback | `function(`State Constant`)` | The callback that will receive the state |
+
+#### `startScan(active)`
+Starts scanning for remote devices. It can scan passively or actively, you should only scan actively when the device selection UI is open.
+
+| Param  | Type      | Description   |
+| ------ | --------- | ------------- |
+| active | `boolean` | Whether it will actively scan for devices |
+
+#### `stopScan()`
+Stops scanning for remote devices
+
+#### `connect(route)`
+Connects to a device, creating a player to control it
+
+**Returns:** `Promise<number>` The player ID
+
+| Param | Type     | Description  |
+| ----- | -------- | ------------ |
+| route | `string` | The route id |
+
+#### `copyQueue(fromId, toId, insertBeforeId)`
+Copies the queue from one player to another one. Useful for switching between a remote player and a local one.
+Be careful, it might lose some information from the tracks.
+
+**Returns:** `Promise`
+
+## Events
+Parameters applied to every event:
+| Param    | Type      | Description    |
+| -------- | --------- | -------------- |
+| type     | `string`  | The event type |
+| player   | `string`  | The player id  |
+
+### Media Controls
+#### `play`
+Fired when the user presses the play button
+
+#### `pause`
+Fired when the user presses the pause button
+
+#### `stop`
+Fired when the user presses the stop button
+
+#### `skipToNext`
+Fired when the user presses the next track button
+
+#### `skipToPrevious`
+Fired when the user presses the previous track button
+
+#### `seekTo`
+Fired when the user changes the position of the timeline
+
+| Param    | Type     | Description   |
+| -------- | -------- | ------------- |
+| position | `number` | The position in seconds |
+
+#### `setRating`
+Fired when the user changes the rating for the track
+
+| Param  | Type     | Description   |
+| ------ | -------- | ------------- |
+| rating | Depends on the rating type | The rating that was set |
+
+### Player
+#### `player-state`
+Fired when the state of a player changes
+
+| Param | Type     | Description   |
+| ----- | -------- | ------------- |
+| state | State Constant | The new state |
+
+#### `player-loaded`
+Fired when a track is loaded
+
+#### `player-playing`
+Fired when a player starts playing
+
+#### `player-pause`
+Fired when a player pauses
+
+#### `player-stopped`
+Fired when a player stops
+
+#### `player-ended`
+Fired when a track ends
+
+#### `player-error`
+Fired when an error occurs
+
+| Param  | Type     | Description   |
+| ------ | -------- | ------------- |
+| error  | `string` | The error message |
+
+### Remote
+#### `device-added`
+Fired when a device is found. It can be added to a list
+
+| Param    | Type      | Description  |
+| -------- | --------- | ------------ |
+| id       | `string`  | The route id |
+| deviceId | `string`  | The device id |
+| model    | `string`  | The model name of the device |
+| version  | `string`  | The version of the device |
+| name     | `string`  | The display name of the device |
+| ip       | `string`  | The ip of the device |
+| port     | `number`  | The port of the device |
+| audio    | `boolean` | Whether the device outputs audio |
+| video    | `boolean` | Whether the device outputs video |
+
+#### `device-removed`
+Fired when a device can't be found anymore. It can be removed from a list
+
+| Param    | Type      | Description  |
+| -------- | --------- | ------------ |
+| id       | `string`  | The route id |
+
+#### `device-connected`
+Fired when a device is connected
+
+#### `device-disconnected`
+Fired when a device is disconnected
