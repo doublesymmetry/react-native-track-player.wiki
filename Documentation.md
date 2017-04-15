@@ -9,6 +9,9 @@
   * [Media Controls](#media-controls)
   * [Player](#player)
   * [Remote](#remote)
+* [Structures](#structures)
+  * [Track](#track)
+  * [Resource Object](#resource-object)
 
 ## Constants
 ### State
@@ -274,6 +277,7 @@ Be careful, it might lose some information from the tracks.
 
 ## Events
 Parameters applied to every event:
+
 | Param    | Type      | Description    |
 | -------- | --------- | -------------- |
 | type     | `string`  | The event type |
@@ -367,3 +371,46 @@ Fired when a device is connected
 
 #### `device-disconnected`
 Fired when a device is disconnected
+
+## Structures
+### Track
+The track structure is an object that can be used to add or load tracks into players.
+
+#### Basics
+Only the `id` and the `url` are required. If you want to set this player as the main one, `title` and `artist` are also required
+
+| Param          | Type                        | Description  |
+| -------------- | --------------------------- | ------------ |
+| id             | `string`                    | The track id |
+| url            | `string` or Resource Object | The media url |
+| cache          | `object`                    | The cache object |
+| cache.maxSize  | `number`                    | The maximum size in kilobytes |
+| cache.maxFiles | `number`                    | The maximum amount of files |
+| duration       | `number`                    | The duration in seconds |
+| title          | `string`                    | The track title |
+| artist         | `string`                    | The track artist |
+| album          | `string`                    | The track album |
+| genre          | `string`                    | The track genre |
+| date           | `string`                    | The track release date in RFC 3339 |
+| rating         | Depends on the rating type  | The track rating |
+| artwork        | `string` or Resource Object | The artwork url |
+
+#### ExoPlayer only
+
+| Param          | Type                        | Description  |
+| -------------- | --------------------------- | ------------ |
+| type      | `string` | One of `dash`, `hls`, `smoothstreaming` or `default` |
+| useragent | `string` | The user agent |
+
+#### Chromecast only
+
+| Param          | Type                        | Description  |
+| -------------- | --------------------------- | ------------ |
+| contentType | `string`  | Mime type of the media file |
+| sendUrl     | `boolean` | Whether the player will send the URL or the ID to the device |
+| customData  | `object`  | Custom data that can be sent to the device |
+
+### Resource Object
+Resource objects are basically `require` for files
+
+For more information about Resource Objects, read the [Images](https://facebook.github.io/react-native/docs/images.html) section of the React Native documentation
