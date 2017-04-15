@@ -9,8 +9,8 @@
   * [Media Controls](#media-controls)
   * [Player](#player)
   * [Remote](#remote)
-* [Structures](#structures)
-  * [Track](#track)
+* [Concepts](#concepts)
+  * [Track Structure](#track-structure)
   * [Resource Object](#resource-object)
 
 ## Constants
@@ -65,24 +65,22 @@ Waits for the module to prepare and initialize
 | callback  | `function` | The callback which will be called when the module is ready |
 
 #### `setOptions(data)`
-Sets the configuration to customize the module
+Sets the configuration for the components
 
 | Param     | Type       | Description          |
 | --------- | ---------- | -------------------- |
 | data      | `object`   | The data |
-| data.ratingType | Rating Constant | The rating type |
+| data.ratingType | [Rating Constant](#rating) | The rating type |
 | data.maxArtworkSize | `number` | The maximum width or height that the artwork must have |
-| data.capabilities | `array` of Capability Constants | The media controls that will be enabled |
-| data.icon | Resource Object | The notification icon |
-| data.playIcon | Resource Object | The play icon |
-| data.pauseIcon | Resource Object | The pause icon |
-| data.stopIcon | Resource Object | The stop icon |
-| data.previousIcon | Resource Object | The previous icon |
-| data.nextIcon | Resource Object | The next icon |
+| data.capabilities | `array` of [Capability Constants](#capability) | The media controls that will be enabled |
+| data.icon | [Resource Object](#resource-object) | The notification icon |
+| data.playIcon | [Resource Object](#resource-object) | The play icon |
+| data.pauseIcon | [Resource Object](#resource-object) | The pause icon |
+| data.stopIcon | [Resource Object](#resource-object) | The stop icon |
+| data.previousIcon | [Resource Object](#resource-object) | The previous icon |
+| data.nextIcon | [Resource Object](#resource-object) | The next icon |
 | data.color | `number` | The notification color in ARGB hex |
-| data.cast | `object` | The Chromecast configuration |
-| data.cast.enabled | `boolean` | Whether the Chromecast support will be enabled |
-| data.cast.id | `string` | Chromecast application id, set to null to use the default one |
+| data.castAppId | `string` | Chromecast application id, set to null to use the default media receiver |
 
 #### `createPlayer()`
 Creates a local player
@@ -90,7 +88,7 @@ Creates a local player
 **Returns:** `Promise<number>` The player ID
 
 #### `setMain(id)`
-Sets the main player. This player will be used for metadata and will be the target of media buttons.
+Sets the main player. This player will be used to display information and will be the target of media buttons.
 Setting the main player is only required for background mode.
 
 | Param   | Type     | Description   |
@@ -98,32 +96,32 @@ Setting the main player is only required for background mode.
 | id      | `number` | The player id |
 
 #### `destroy(id)`
-Destroys a player, cleaning up its components. After executing this function, you can't use this player anymore.
+Destroys a player, cleaning up its components. After executing this function, you won't be able to use this player anymore.
 
 | Param   | Type     | Description   |
 | ------- | -------- | ------------- |
 | id      | `number` | The player id |
 
 #### `load(id, track)`
-Loads a track and prepares it.
+Loads a track as the current track.
 
 **Returns:** `Promise`
 
 | Param | Type     | Description   |
 | ----- | -------- | ------------- |
 | id    | `number` | The player id |
-| track | Track Structure | The track that will be loaded |
+| track | [Track Structure](#track-structure) | The track that will be loaded |
 
 #### `add(id, insertBeforeId, tracks)`
 Adds an array of tracks to the queue.
 
 **Returns:** `Promise`
 
-| Param   | Type     | Description   |
-| ------- | -------- | ------------- |
-| id      | `number` | The player id |
+| Param          | Type     | Description   |
+| -------------- | -------- | ------------- |
+| id             | `number` | The player id |
 | insertBeforeId | `string` | The ID of the track that will be located immediately after the inserted tracks |
-| tracks | `array` of Track Structures | The tracks that will be added |
+| tracks         | `array` of [Track Structures](#track-structure) | The tracks that will be added |
 
 #### `remove(id, tracks)`
 Removes an array of tracks from the queue
@@ -136,7 +134,7 @@ Removes an array of tracks from the queue
 | tracks | `array` of track IDs | The tracks that will be removed |
 
 #### `skip(id, track)`
-Skips to a track ID
+Skips to a track in the queue
 
 **Returns:** `Promise`
 
@@ -226,7 +224,7 @@ Gets the duration of the current track
 
 
 #### `getPosition(id, callback)`
-Gets the position of the current track
+Gets the position of the player
 
 | Param    | Type       | Description   |
 | -------- | ---------- | ------------- |
@@ -234,7 +232,7 @@ Gets the position of the current track
 | callback | `function(number)` | The callback that will receive the position in seconds |
 
 #### `getBufferedPosition(id, callback)`
-Gets the buffered position of the current track
+Gets the buffered position of the player
 
 | Param    | Type       | Description   |
 | -------- | ---------- | ------------- |
@@ -243,15 +241,17 @@ Gets the buffered position of the current track
 
 
 #### `getState(id, callback)`
-Gets the state of the current track
+Gets the state of the player
 
 | Param    | Type       | Description   |
 | -------- | ---------- | ------------- |
 | id       | `number`   | The player id |
-| callback | `function(`State Constant`)` | The callback that will receive the state |
+| callback | `function(`[State Constant](#state)`)` | The callback that will receive the state |
 
 #### `startScan(active)`
 Starts scanning for remote devices. It can scan passively or actively, you should only scan actively when the device selection UI is open.
+
+**Returns:** `Promise`
 
 | Param  | Type      | Description   |
 | ------ | --------- | ------------- |
@@ -271,9 +271,16 @@ Connects to a device, creating a player to control it
 
 #### `copyQueue(fromId, toId, insertBeforeId)`
 Copies the queue from one player to another one. Useful for switching between a remote player and a local one.
-Be careful, it might lose some information from the tracks.
+
+Be careful, it will loose player-dependent information from the track structure. If you don't want that to happen, add the tracks manually.
 
 **Returns:** `Promise`
+
+| Param          | Type     | Description   |
+| -------------- | -------- | ------------- |
+| fromId         | `number` | The player that will have its queue copied |
+| toId           | `number` | The player that will have tracks added to its queue |
+| insertBeforeId | `string` | The ID of the track that will be located immediately after the inserted tracks |
 
 ## Events
 Parameters applied to every event:
@@ -281,7 +288,7 @@ Parameters applied to every event:
 | Param    | Type      | Description    |
 | -------- | --------- | -------------- |
 | type     | `string`  | The event type |
-| player   | `string`  | The player id  |
+| player   | `number`  | The player id  |
 
 ### Media Controls
 #### `play`
@@ -311,7 +318,7 @@ Fired when the user changes the rating for the track
 
 | Param  | Type     | Description   |
 | ------ | -------- | ------------- |
-| rating | Depends on the rating type | The rating that was set |
+| rating | Depends on the [rating type](#rating) | The rating that was set |
 
 ### Player
 #### `player-state`
@@ -319,7 +326,7 @@ Fired when the state of a player changes
 
 | Param | Type     | Description   |
 | ----- | -------- | ------------- |
-| state | State Constant | The new state |
+| state | [State Constant](#state) | The new state |
 
 #### `player-loaded`
 Fired when a track is loaded
@@ -372,8 +379,8 @@ Fired when a device is connected
 #### `device-disconnected`
 Fired when a device is disconnected
 
-## Structures
-### Track
+## Concepts
+### Track Structure
 The track structure is an object that can be used to add or load tracks into players.
 
 #### Basics
@@ -382,7 +389,7 @@ Only the `id` and the `url` are required. If you want to set this player as the 
 | Param          | Type                        | Description  |
 | -------------- | --------------------------- | ------------ |
 | id             | `string`                    | The track id |
-| url            | `string` or Resource Object | The media url |
+| url            | `string` or [Resource Object](#resource-object) | The media url |
 | cache          | `object`                    | The cache object |
 | cache.maxSize  | `number`                    | The maximum size in kilobytes |
 | cache.maxFiles | `number`                    | The maximum amount of files |
@@ -392,14 +399,14 @@ Only the `id` and the `url` are required. If you want to set this player as the 
 | album          | `string`                    | The track album |
 | genre          | `string`                    | The track genre |
 | date           | `string`                    | The track release date in RFC 3339 |
-| rating         | Depends on the rating type  | The track rating |
-| artwork        | `string` or Resource Object | The artwork url |
+| rating         | Depends on the [rating type](#rating)  | The track rating |
+| artwork        | `string` or [Resource Object](#resource-object) | The artwork url |
 
 #### ExoPlayer only
 
 | Param          | Type                        | Description  |
 | -------------- | --------------------------- | ------------ |
-| type      | `string` | One of `dash`, `hls`, `smoothstreaming` or `default` |
+| type      | `string` | Stream type. One of `dash`, `hls`, `smoothstreaming` or `default` |
 | useragent | `string` | The user agent |
 
 #### Chromecast only
@@ -410,7 +417,9 @@ Only the `id` and the `url` are required. If you want to set this player as the 
 | sendUrl     | `boolean` | Whether the player will send the URL or the ID to the device |
 | customData  | `object`  | Custom data that can be sent to the device |
 
+`sendUrl` and `customData` should only be used if you're using a custom receiver
+
 ### Resource Object
-Resource objects are basically `require` for files
+Resource objects are the result of `require` for files
 
 For more information about Resource Objects, read the [Images](https://facebook.github.io/react-native/docs/images.html) section of the React Native documentation
