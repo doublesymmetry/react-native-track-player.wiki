@@ -5,11 +5,14 @@
   * [Rating](#rating)
   * [Capability](#capability)
 * [Functions](#functions)
+  * [Basics](#basics)
+  * [Player](#player-functions)
+  * [Remote](#remote-functions)
 * [Events](#events)
   * [Media Controls](#media-controls)
   * [Player](#player)
   * [Remote](#remote)
-* [Concepts](#concepts)
+* [Objects](#objects)
   * [Track Structure](#track-structure)
   * [Resource Object](#resource-object)
 
@@ -57,6 +60,7 @@ Capability indicating the ability to skip to the previous track
 Capability indicating the ability to set the rating value based on the rating type
 
 ## Functions
+### Basics
 #### `onReady(callback)`
 Waits for the module to prepare and initialize
 
@@ -82,6 +86,7 @@ Sets the configuration for the components
 | data.color | `number` | The notification color in ARGB hex |
 | data.castAppId | `string` | Chromecast application id, set to null to use the default media receiver |
 
+### Player Functions
 #### `createPlayer()`
 Creates a local player
 
@@ -248,6 +253,7 @@ Gets the state of the player
 | id       | `number`   | The player id |
 | callback | `function(`[State Constant](#state)`)` | The callback that will receive the state |
 
+### Remote Functions
 #### `startScan(active)`
 Starts scanning for remote devices. It can scan passively or actively, you should only scan actively when the device selection UI is open.
 
@@ -272,7 +278,7 @@ Connects to a device, creating a player to control it
 #### `copyQueue(fromId, toId, insertBeforeId)`
 Copies the queue from one player to another one. Useful for switching between a remote player and a local one.
 
-Be careful, it will loose player-dependent information from the track structure. If you don't want that to happen, add the tracks manually.
+Be careful, player-dependent information from the track structure will be lost. If you don't want that to happen, add the tracks manually.
 
 **Returns:** `Promise`
 
@@ -300,6 +306,13 @@ Fired when the user presses the pause button
 #### `stop`
 Fired when the user presses the stop button
 
+#### `skip`
+Fired when the user skips to a track in the queue
+
+| Param | Type     | Description   |
+| ----- | -------- | ------------- |
+| id    | `string` | The track id  |
+
 #### `skipToNext`
 Fired when the user presses the next track button
 
@@ -319,6 +332,14 @@ Fired when the user changes the rating for the track
 | Param  | Type     | Description   |
 | ------ | -------- | ------------- |
 | rating | Depends on the [rating type](#rating) | The rating that was set |
+
+#### `duck`
+Fired when a sound needs all players to lower the volume for a short amount of time.
+The original volume can be restored when `ducking` is false. You can also opt to pause the player instead of lowering its volume.
+
+| Param   | Type      | Description   |
+| ------- | --------- | ------------- |
+| ducking | `boolean` | Whether players should lower their volume |
 
 ### Player
 #### `player-state`
@@ -379,7 +400,7 @@ Fired when a device is connected
 #### `device-disconnected`
 Fired when a device is disconnected
 
-## Concepts
+## Objects
 ### Track Structure
 The track structure is an object that can be used to add or load tracks into players.
 
@@ -397,8 +418,9 @@ Only the `id` and the `url` are required. If you want to set this player as the 
 | title          | `string`                    | The track title |
 | artist         | `string`                    | The track artist |
 | album          | `string`                    | The track album |
+| description    | `string`                    | The track description |
 | genre          | `string`                    | The track genre |
-| date           | `string`                    | The track release date in RFC 3339 |
+| date           | `string`                    | The track release date in [RFC 3339](https://www.ietf.org/rfc/rfc3339.txt) |
 | rating         | Depends on the [rating type](#rating)  | The track rating |
 | artwork        | `string` or [Resource Object](#resource-object) | The artwork url |
 
@@ -420,6 +442,6 @@ Only the `id` and the `url` are required. If you want to set this player as the 
 `sendUrl` and `customData` should only be used if you're using a custom receiver
 
 ### Resource Object
-Resource objects are the result of `require` for files
+Resource objects are the result of `require` for files.
 
 For more information about Resource Objects, read the [Images](https://facebook.github.io/react-native/docs/images.html) section of the React Native documentation
