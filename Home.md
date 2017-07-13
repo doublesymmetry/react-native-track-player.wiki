@@ -1,1 +1,5 @@
-Welcome to the react-native-track-player wiki!
+* [[Documentation|documentation]]
+* [[Getting Started|api]]
+* [[Cast Integration|cast-integration]]
+* [[Car Integration|car-integration]]
+* [[Build Preferences|build-preferences]]
