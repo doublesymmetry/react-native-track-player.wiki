@@ -4,6 +4,7 @@
   * [State](#state)
   * [Rating](#rating)
   * [Capability](#capability)
+  * [Cast State](#cast-state)
 * [Functions](#functions)
   * [Basics](#basics)
   * [Player](#player-functions)
@@ -11,7 +12,7 @@
 * [Events](#events)
   * [Media Controls](#media-controls)
   * [Player](#player)
-  * [Remote](#remote)
+  * [Cast](#cast)
 * [Objects](#objects)
   * [Track Structure](#track-structure)
   * [Resource Object](#resource-object)
@@ -46,12 +47,18 @@ Rating type indicating percentage, its value is a `number`.
 ### Capability
 #### `CAPABILITY_PLAY`
 Capability indicating the ability to play
+#### `CAPABILITY_PLAY_FROM_ID`
+Capability indicating the ability to play from a track id (Required for Android Auto)
+#### `CAPABILITY_PLAY_FROM_SEARCH`
+Capability indicating the ability to play from a text/voice search (Required for Android Auto)
 #### `CAPABILITY_PAUSE`
 Capability indicating the ability to pause
 #### `CAPABILITY_STOP`
 Capability indicating the ability to stop
 #### `CAPABILITY_SEEK_TO`
 Capability indicating the ability to seek to a position in the timeline
+#### `CAPABILITY_SKIP`
+Capability indicating the ability to skip to any song in the queue
 #### `CAPABILITY_SKIP_TO_NEXT`
 Capability indicating the ability to skip to the next track
 #### `CAPABILITY_SKIP_TO_PREVIOUS`
@@ -59,16 +66,19 @@ Capability indicating the ability to skip to the previous track
 #### `CAPABILITY_SET_RATING`
 Capability indicating the ability to set the rating value based on the rating type
 
+### Cast State
+#### `CAST_NO_DEVICES_AVAILABLE`
+State indicating that there are no cast devices found
+#### `CAST_NOT_CONNECTED`
+State indicating that there are devices, but it's not connect to any of them
+#### `CAST_CONNECTING`
+State indicating that a device connecting
+#### `CAST_CONNECTED`
+State indicating that a device is connected
+
 ## Functions
-### Basics
-#### `onReady(callback)`
-Waits for the module to prepare and initialize
-
-| Param     | Type       | Description          |
-| --------- | ---------- | -------------------- |
-| callback  | `function` | The callback which will be called when the module is ready |
-
-#### `setOptions(data)`
+### Options
+#### `updateOptions(data)`
 Sets the configuration for the components
 
 | Param     | Type       | Description          |
@@ -77,6 +87,7 @@ Sets the configuration for the components
 | data.ratingType | [Rating Constant](#rating) | The rating type |
 | data.maxArtworkSize | `number` | The maximum width or height that the artwork must have |
 | data.capabilities | `array` of [Capability Constants](#capability) | The media controls that will be enabled |
+| data.compactCapabilities | `array` of [Capability Constants](#capability) | The buttons that it will show in the compact notification |
 | data.icon | [Resource Object](#resource-object) | The notification icon |
 | data.playIcon | [Resource Object](#resource-object) | The play icon |
 | data.pauseIcon | [Resource Object](#resource-object) | The pause icon |
@@ -84,209 +95,128 @@ Sets the configuration for the components
 | data.previousIcon | [Resource Object](#resource-object) | The previous icon |
 | data.nextIcon | [Resource Object](#resource-object) | The next icon |
 | data.color | `number` | The notification color in ARGB hex |
-| data.castAppId | `string` | Chromecast application id, set to null to use the default media receiver |
 
 ### Player Functions
-#### `createPlayer()`
-Creates a local player
 
-**Returns:** `Promise<number>` The player ID
-
-#### `setMain(id)`
-Sets the main player. This player will be used to display information and will be the target of media buttons.
-Setting the main player is only required for background mode.
-
-| Param   | Type     | Description   |
-| ------- | -------- | ------------- |
-| id      | `number` | The player id |
-
-#### `destroy(id)`
-Destroys a player, cleaning up its components. After executing this function, you won't be able to use this player anymore.
-
-| Param   | Type     | Description   |
-| ------- | -------- | ------------- |
-| id      | `number` | The player id |
-
-#### `load(id, track)`
-Loads a track as the current track.
+#### `setupPlayer(options)`
+Initializes the player with the specified options. The promise is rejected when the player is already initialized.
 
 **Returns:** `Promise`
 
-| Param | Type     | Description   |
-| ----- | -------- | ------------- |
-| id    | `number` | The player id |
-| track | [Track Structure](#track-structure) | The track that will be loaded |
+| Param   | Type     | Description   |
+| ------- | -------- | ------------- |
+| options | `object` | The options   |
+| options.minBuffer | `number` | Minimum time in seconds that needs to be buffered |
+| options.maxBuffer | `number` | Maximum time in seconds that needs to be buffered |
+| options.playBuffer | `number` | Minimum time in seconds that needs to be buffered to start playing |
+| options.maxCacheFiles | `number` | Maximum amount of files cached |
+| options.maxCacheSize | `number` | Maximum cache size in kilobytes |
 
-#### `add(id, insertBeforeId, tracks)`
+#### `destroy()`
+Destroys the player, cleaning up its components. After executing this function, you won't be able to use the player anymore, unless you call `setupPlayer()` again.
+
+#### `add(tracks, insertBeforeId)`
 Adds an array of tracks to the queue.
 
 **Returns:** `Promise`
 
 | Param          | Type     | Description   |
 | -------------- | -------- | ------------- |
-| id             | `number` | The player id |
-| insertBeforeId | `string` | The ID of the track that will be located immediately after the inserted tracks |
-| tracks         | `array` of [Track Structures](#track-structure) | The tracks that will be added |
+| tracks         | `array` or a single [Track Structure](#track-structure) | The tracks that will be added |
+| insertBeforeId | `string` | The ID of the track that will be located immediately after the inserted tracks. Set it to `null` to add it at the end of the queue |
 
-#### `remove(id, tracks)`
+#### `remove(tracks)`
 Removes an array of tracks from the queue
 
 **Returns:** `Promise`
 
 | Param  | Type     | Description   |
 | ------ | -------- | ------------- |
-| id     | `number` | The player id |
-| tracks | `array` of track IDs | The tracks that will be removed |
+| tracks | `array` or a single track ID | The tracks that will be removed |
 
-#### `skip(id, track)`
+#### `skip(track)`
 Skips to a track in the queue
 
 **Returns:** `Promise`
 
 | Param  | Type     | Description   |
 | ------ | -------- | ------------- |
-| id     | `number` | The player id |
 | track  | `string` | The track id  |
 
-#### `skipToNext(id)`
+#### `skipToNext()`
 Skips to the next track in the queue
 
 **Returns:** `Promise`
 
-| Param  | Type     | Description   |
-| ------ | -------- | ------------- |
-| id     | `number` | The player id |
-
-
-#### `skipToPrevious(id)`
+#### `skipToPrevious()`
 Skips to the previous track in the queue
 
 **Returns:** `Promise`
 
-| Param  | Type     | Description   |
-| ------ | -------- | ------------- |
-| id     | `number` | The player id |
+#### `reset()`
+Resets the player stopping the current track and clearing the queue.
 
-#### `reset(id)`
-Resets the player unloading the current track and clearing the queue.
-
-| Param  | Type     | Description   |
-| ------ | -------- | ------------- |
-| id     | `number` | The player id |
-
-#### `play(id)`
+#### `play()`
 Plays or resumes the current track.
 
-| Param  | Type     | Description   |
-| ------ | -------- | ------------- |
-| id     | `number` | The player id |
-
-#### `pause(id)`
+#### `pause()`
 Pauses the current track.
 
-| Param  | Type     | Description   |
-| ------ | -------- | ------------- |
-| id     | `number` | The player id |
-
-#### `stop(id)`
+#### `stop()`
 Stops the current track.
 
-| Param  | Type     | Description   |
-| ------ | -------- | ------------- |
-| id     | `number` | The player id |
-
-#### `seekTo(id, seconds)`
+#### `seekTo(seconds)`
 Seeks to a specified time position
 
-| Param   | Type     | Description   |
-| ------- | -------- | ------------- |
-| id      | `number` | The player id |
+| Param   | Type     | Description             |
+| ------- | -------- | ----------------------- |
 | seconds | `number` | The position in seconds |
 
-#### `setVolume(id, volume)`
-Sets the volume of the player
+#### `setVolume(volume)`
+Sets the volume of the player (a number between 0 and 1)
 
-| Param  | Type     | Description   |
-| ------ | -------- | ------------- |
-| id     | `number` | The player id |
+| Param  | Type     | Description                       |
+| ------ | -------- | --------------------------------- |
 | volume | `number` | The volume in a range from 0 to 1 |
 
-#### `getCurrentTrack(id, callback)`
-Gets the current track of the player
+#### `getTrack(id)`
+Gets a track structure from the queue
+
+**Returns:** `Promise<`[Track Structure](#track-structure)`>`
 
 | Param    | Type       | Description   |
 | -------- | ---------- | ------------- |
-| id       | `number`   | The player id |
-| callback | `function(string)` | The callback that will receive the track ID |
+| id       | `string`   | The track ID  |
 
-#### `getDuration(id, callback)`
-Gets the duration of the current track
+#### `getCurrentTrack()`
+Gets the current track ID of the player
 
-| Param    | Type       | Description   |
-| -------- | ---------- | ------------- |
-| id       | `number`   | The player id |
-| callback | `function(number)` | The callback that will receive the duration in seconds |
+**Returns:** `Promise<string>`
 
+#### `getVolume()`
+Gets the current volume of the player (a number between 0 and 1)
 
-#### `getPosition(id, callback)`
-Gets the position of the player
+**Returns:** `Promise<number>`
 
-| Param    | Type       | Description   |
-| -------- | ---------- | ------------- |
-| id       | `number`   | The player id |
-| callback | `function(number)` | The callback that will receive the position in seconds |
+#### `getDuration()`
+Gets the duration of the current track in seconds
 
-#### `getBufferedPosition(id, callback)`
-Gets the buffered position of the player
+**Returns:** `Promise<number>`
 
-| Param    | Type       | Description   |
-| -------- | ---------- | ------------- |
-| id       | `number`   | The player id |
-| callback | `function(number)` | The callback that will receive the position in seconds |
+#### `getPosition()`
+Gets the position of the player in seconds
 
+**Returns:** `Promise<number>`
 
-#### `getState(id, callback)`
+#### `getBufferedPosition()`
+Gets the buffered position of the player in seconds
+
+**Returns:** `Promise<number>`
+
+#### `getState()`
 Gets the state of the player
 
-| Param    | Type       | Description   |
-| -------- | ---------- | ------------- |
-| id       | `number`   | The player id |
-| callback | `function(`[State Constant](#state)`)` | The callback that will receive the state |
-
-### Remote Functions
-#### `startScan(active)`
-Starts scanning for remote devices. It can scan passively or actively, you should only scan actively when the device selection UI is open.
-
-**Returns:** `Promise`
-
-| Param  | Type      | Description   |
-| ------ | --------- | ------------- |
-| active | `boolean` | Whether it will actively scan for devices |
-
-#### `stopScan()`
-Stops scanning for remote devices
-
-#### `connect(route)`
-Connects to a device, creating a player to control it
-
-**Returns:** `Promise<number>` The player ID
-
-| Param | Type     | Description  |
-| ----- | -------- | ------------ |
-| route | `string` | The route id |
-
-#### `copyQueue(fromId, toId, insertBeforeId)`
-Copies the queue from one player to another one. Useful for switching between a remote player and a local one.
-
-Be careful, player-dependent information from the track structure will be lost. If you don't want that to happen, add the tracks manually.
-
-**Returns:** `Promise`
-
-| Param          | Type     | Description   |
-| -------------- | -------- | ------------- |
-| fromId         | `number` | The player that will have its queue copied |
-| toId           | `number` | The player that will have tracks added to its queue |
-| insertBeforeId | `string` | The ID of the track that will be located immediately after the inserted tracks |
+**Returns:** `Promise<`[State Constant](#state)`>`
 
 ## Events
 Parameters applied to every event:
@@ -294,11 +224,36 @@ Parameters applied to every event:
 | Param    | Type      | Description    |
 | -------- | --------- | -------------- |
 | type     | `string`  | The event type |
-| player   | `number`  | The player id  |
 
 ### Media Controls
+#### `load`
+Fired when the user presses the load button
+
 #### `play`
 Fired when the user presses the play button
+
+#### `playFromId`
+Fired when the user selects a track from an external device. Required for Android Auto support.
+
+| Param | Type     | Description   |
+| ----- | -------- | ------------- |
+| id    | `string` | The track id  |
+
+#### `playFromSearch`
+Fired when the user searches for a track (usually voice search). Required for Android Auto support.
+
+Each parameter except `query` may or may not be provided.
+In the case where `query` is empty, feel free to select any track to play.
+
+| Param    | Type     | Description   |
+| -------- | -------- | ------------- |
+| query    | `string` | The search query |
+| focus    | `string` | The focus of the search. One of `artist`, `album`, `playlist` or `genre` |
+| title    | `string` | The track title |
+| artist   | `string` | The track artist |
+| album    | `string` | The track album |
+| genre    | `string` | The track genre |
+| playlist | `string` | The track playlist |
 
 #### `pause`
 Fired when the user presses the pause button
@@ -334,16 +289,16 @@ Fired when the user changes the rating for the track
 | rating | Depends on the [rating type](#rating) | The rating that was set |
 
 #### `duck`
-Fired when a sound needs all players to lower the volume for a short amount of time.
+Fired when the device needs the player to lower the volume for a short amount of time.
 The original volume can be restored when `ducking` is false. You can also opt to pause the player instead of lowering its volume.
 
 | Param   | Type      | Description   |
 | ------- | --------- | ------------- |
-| ducking | `boolean` | Whether players should lower their volume |
+| ducking | `boolean` | Whether the player should lower their volume |
 
 ### Player
 #### `player-state`
-Fired when the state of a player changes
+Fired when the state of the player changes
 
 | Param | Type     | Description   |
 | ----- | -------- | ------------- |
@@ -351,15 +306,6 @@ Fired when the state of a player changes
 
 #### `player-loaded`
 Fired when a track is loaded
-
-#### `player-playing`
-Fired when a player starts playing
-
-#### `player-pause`
-Fired when a player pauses
-
-#### `player-stopped`
-Fired when a player stops
 
 #### `player-ended`
 Fired when a track ends
@@ -371,49 +317,55 @@ Fired when an error occurs
 | ------ | -------- | ------------- |
 | error  | `string` | The error message |
 
-### Remote
-#### `device-added`
-Fired when a device is found. It can be added to a list
+### Cast
+#### `cast-state`
+Fired when the state of the Google Cast integration changes
+
+| Param | Type     | Description   |
+| ----- | -------- | ------------- |
+| state | [Cast State Constant](#cast-state) | The new state |
+
+#### `cast-connecting`
+Fired when a device is selected by the user and starts connecting
 
 | Param    | Type      | Description  |
 | -------- | --------- | ------------ |
-| id       | `string`  | The route id |
-| deviceId | `string`  | The device id |
+| id       | `string`  | The device id |
+| version  | `string`  | The device version |
+| name     | `string`  | The friendly name of the device |
 | model    | `string`  | The model name of the device |
-| version  | `string`  | The version of the device |
-| name     | `string`  | The display name of the device |
 | ip       | `string`  | The ip of the device |
 | port     | `number`  | The port of the device |
-| audio    | `boolean` | Whether the device outputs audio |
-| video    | `boolean` | Whether the device outputs video |
 
-#### `device-removed`
-Fired when a device can't be found anymore. It can be removed from a list
+#### `cast-connected`
+Fired when the device is connected. At this point, the local playback stops and all player-related functions are sent directly to the cast application.
 
-| Param    | Type      | Description  |
-| -------- | --------- | ------------ |
-| id       | `string`  | The route id |
+#### `cast-connection-failed`
+Fired when the connection fails
 
-#### `device-connected`
-Fired when a device is connected
+| Param    | Type     | Description  |
+| -------- | -------- | ------------ |
+| code     | `number` | The status code |
+| reason   | `string` | The reason why the connection failed |
 
-#### `device-disconnected`
-Fired when a device is disconnected
+#### `cast-disconnecting`
+Fired when the connected device is disconnecting
+
+#### `cast-disconnected`
+Fired when the device is disconnected. At this point, all player-related functions will target the local playback.
 
 ## Objects
 ### Track Structure
 The track structure is an object that can be used to add or load tracks into players.
 
-#### Basics
-Only the `id` and the `url` are required. If you want to set this player as the main one, `title` and `artist` are also required
+Only the `id`, `url`, `title` and `artist` are required for basic playback
 
 | Param          | Type                        | Description  |
 | -------------- | --------------------------- | ------------ |
-| id             | `string`                    | The track id |
-| url            | `string` or [Resource Object](#resource-object) | The media url |
-| cache          | `object`                    | The cache object |
-| cache.maxSize  | `number`                    | The maximum size in kilobytes |
-| cache.maxFiles | `number`                    | The maximum amount of files |
+| id             | `string`                    | The track ID |
+| url            | `string` or [Resource Object](#resource-object) | The media URL |
+| type           | `string`                    | Stream type. One of `dash`, `hls`, `smoothstreaming` or `default` |
+| contentType    | `string`                    | Mime type of the media file |
 | duration       | `number`                    | The duration in seconds |
 | title          | `string`                    | The track title |
 | artist         | `string`                    | The track artist |
@@ -423,23 +375,10 @@ Only the `id` and the `url` are required. If you want to set this player as the 
 | date           | `string`                    | The track release date in [RFC 3339](https://www.ietf.org/rfc/rfc3339.txt) |
 | rating         | Depends on the [rating type](#rating)  | The track rating |
 | artwork        | `string` or [Resource Object](#resource-object) | The artwork url |
+| sendUrl        | `boolean`                   | Whether the player will send the URL instead of the track ID to a cast device |
+| customData     | `object`                    | Custom data that can be sent to a cast device |
 
-#### ExoPlayer only
-
-| Param          | Type                        | Description  |
-| -------------- | --------------------------- | ------------ |
-| type      | `string` | Stream type. One of `dash`, `hls`, `smoothstreaming` or `default` |
-| useragent | `string` | The user agent |
-
-#### Chromecast only
-
-| Param          | Type                        | Description  |
-| -------------- | --------------------------- | ------------ |
-| contentType | `string`  | Mime type of the media file |
-| sendUrl     | `boolean` | Whether the player will send the URL or the ID to the device |
-| customData  | `object`  | Custom data that can be sent to the device |
-
-`sendUrl` and `customData` should only be used if you're using a custom receiver
+`sendUrl` and `customData` should only be specified if you're using a custom receiver
 
 ### Resource Object
 Resource objects are the result of `require` for files.
