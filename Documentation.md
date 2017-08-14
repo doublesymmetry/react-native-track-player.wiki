@@ -77,7 +77,29 @@ State indicating that a device connecting
 State indicating that a device is connected
 
 ## Functions
-### Options
+### Lifecycle Functions
+#### `setupPlayer(options)`
+Initializes the player with the specified options. If the player is already initialized, the promise will resolve instantly.
+
+You should always call this function (even without any options set) before using the player to make sure everything is initialized
+
+**Returns:** `Promise`
+
+| Param   | Type     | Description   |
+| ------- | -------- | ------------- |
+| options | `object` | The options   |
+| options.minBuffer | `number` | Minimum time in seconds that needs to be buffered |
+| options.maxBuffer | `number` | Maximum time in seconds that needs to be buffered |
+| options.playBuffer | `number` | Minimum time in seconds that needs to be buffered to start playing |
+| options.maxCacheFiles | `number` | Maximum amount of files cached |
+| options.maxCacheSize | `number` | Maximum cache size in kilobytes |
+
+#### `destroy()`
+Destroys the player, cleaning up its components. After executing this function, you won't be able to use the player anymore, unless you call `setupPlayer()` again.
+
+In Android, this is not required when the player is stopped as it'll destroy itself after the app is closed.
+
+### Player Functions
 #### `updateOptions(data)`
 Sets the configuration for the components
 
@@ -95,25 +117,6 @@ Sets the configuration for the components
 | data.previousIcon | [Resource Object](#resource-object) | The previous icon |
 | data.nextIcon | [Resource Object](#resource-object) | The next icon |
 | data.color | `number` | The notification color in ARGB hex |
-
-### Player Functions
-
-#### `setupPlayer(options)`
-Initializes the player with the specified options. The promise is rejected when the player is already initialized.
-
-**Returns:** `Promise`
-
-| Param   | Type     | Description   |
-| ------- | -------- | ------------- |
-| options | `object` | The options   |
-| options.minBuffer | `number` | Minimum time in seconds that needs to be buffered |
-| options.maxBuffer | `number` | Maximum time in seconds that needs to be buffered |
-| options.playBuffer | `number` | Minimum time in seconds that needs to be buffered to start playing |
-| options.maxCacheFiles | `number` | Maximum amount of files cached |
-| options.maxCacheSize | `number` | Maximum cache size in kilobytes |
-
-#### `destroy()`
-Destroys the player, cleaning up its components. After executing this function, you won't be able to use the player anymore, unless you call `setupPlayer()` again.
 
 #### `add(tracks, insertBeforeId)`
 Adds an array of tracks to the queue.
@@ -218,12 +221,23 @@ Gets the state of the player
 
 **Returns:** `Promise<`[State Constant](#state)`>`
 
-## Events
-Parameters applied to every event:
+#### `on(type, callback)`
+Registers an event listener
 
-| Param    | Type      | Description    |
-| -------- | --------- | -------------- |
-| type     | `string`  | The event type |
+| Param    | Type     | Description            |
+| -------- | -------- | ---------------------- |
+| type     | `string` | The event type         |
+| callback | `function(object)` | The callback |
+
+#### `off(type, callback)`
+Removes an event listener
+
+| Param    | Type     | Description            |
+| -------- | -------- | ---------------------- |
+| type     | `string` | The event type         |
+| callback | `function(object)` | The callback |
+
+## Events
 
 ### Media Controls
 #### `load`
@@ -242,7 +256,7 @@ Fired when the user selects a track from an external device. Required for Androi
 #### `playFromSearch`
 Fired when the user searches for a track (usually voice search). Required for Android Auto support.
 
-Each parameter except `query` may or may not be provided.
+Every parameter except `query` may or may not be provided.
 In the case where `query` is empty, feel free to select any track to play.
 
 | Param    | Type     | Description   |
@@ -297,20 +311,20 @@ The original volume can be restored when `ducking` is false. You can also opt to
 | ducking | `boolean` | Whether the player should lower their volume |
 
 ### Player
-#### `player-state`
+#### `playback-state`
 Fired when the state of the player changes
 
 | Param | Type     | Description   |
 | ----- | -------- | ------------- |
 | state | [State Constant](#state) | The new state |
 
-#### `player-loaded`
+#### `playback-loaded`
 Fired when a track is loaded
 
-#### `player-ended`
+#### `playback-ended`
 Fired when a track ends
 
-#### `player-error`
+#### `playback-error`
 Fired when an error occurs
 
 | Param  | Type     | Description   |
