@@ -25,10 +25,8 @@
 | ------- | ------- | --- | ------- |
 | Media Controls | ✓ | ✓ | ✓ |
 | Caching | ✓ | ✗ | ✗ |
-| Google Cast | ✓ | ✗ | ✗ |
-| Background Mode* | ✓ | ✓ | ✓ |
-
-*: Check [[Background Support|background-support]] for more information
+| [[Google Cast|cast-integration]] | ✓ | ✗ | ✗ |
+| [[Background Mode|background-mode]] | ✓ | ✓ | ✓ |
 
 ## Functions
 | Function | Android | iOS | Windows |
