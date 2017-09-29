@@ -6,9 +6,9 @@
   * [Capability](#capability)
   * [Cast State](#cast-state)
 * [Functions](#functions)
-  * [Basics](#basics)
+  * [Lifecycle](#lifecycle-functions)
+  * [Queue](#queue-functions)
   * [Player](#player-functions)
-  * [Remote](#remote-functions)
 * [Events](#events)
   * [Media Controls](#media-controls)
   * [Player](#player)
@@ -97,27 +97,14 @@ You should always call this function (even without any options set) before using
 #### `destroy()`
 Destroys the player, cleaning up its components. After executing this function, you won't be able to use the player anymore, unless you call `setupPlayer()` again.
 
-In Android, this is not required when the player is stopped as it'll destroy itself after the app is closed.
+#### `registerEventHandler(handler)`
+Registers an event handler. This function should only be called once, and should be registered right after registering your React application with `AppRegistry`.
 
-### Player Functions
-#### `updateOptions(data)`
-Sets the configuration for the components
+| Param   | Type     | Description   |
+| ------- | -------- | ------------- |
+| handler | `function` | The function that returns an event handler |
 
-| Param     | Type       | Description          |
-| --------- | ---------- | -------------------- |
-| data      | `object`   | The data |
-| data.ratingType | [Rating Constant](#rating) | The rating type |
-| data.maxArtworkSize | `number` | The maximum width or height that the artwork must have |
-| data.capabilities | `array` of [Capability Constants](#capability) | The media controls that will be enabled |
-| data.compactCapabilities | `array` of [Capability Constants](#capability) | The buttons that it will show in the compact notification |
-| data.icon | [Resource Object](#resource-object) | The notification icon |
-| data.playIcon | [Resource Object](#resource-object) | The play icon |
-| data.pauseIcon | [Resource Object](#resource-object) | The pause icon |
-| data.stopIcon | [Resource Object](#resource-object) | The stop icon |
-| data.previousIcon | [Resource Object](#resource-object) | The previous icon |
-| data.nextIcon | [Resource Object](#resource-object) | The next icon |
-| data.color | `number` | The notification color in ARGB hex |
-
+### Queue Functions
 #### `add(tracks, insertBeforeId)`
 Adds an array of tracks to the queue.
 
@@ -159,6 +146,42 @@ Skips to the previous track in the queue
 #### `reset()`
 Resets the player stopping the current track and clearing the queue.
 
+#### `getTrack(id)`
+Gets a track structure from the queue
+
+**Returns:** `Promise<`[Track Structure](#track-structure)`>`
+
+| Param    | Type       | Description   |
+| -------- | ---------- | ------------- |
+| id       | `string`   | The track ID  |
+
+#### `getCurrentTrack()`
+Gets the current track ID of the player
+
+**Returns:** `Promise<string>`
+
+### Player Functions
+#### `updateOptions(data)`
+Updates the configuration for the components.
+
+All parameters are optional. You also only need to specify the ones you want to update.
+
+| Param     | Type       | Description          |
+| --------- | ---------- | -------------------- |
+| data      | `object`   | The data |
+| data.ratingType | [Rating Constant](#rating) | The rating type |
+| data.maxArtworkSize | `number` | The maximum width or height that the artwork must have |
+| data.capabilities | `array` of [Capability Constants](#capability) | The media controls that will be enabled |
+| data.compactCapabilities | `array` of [Capability Constants](#capability) | The buttons that it will show in the compact notification |
+| data.icon | [Resource Object](#resource-object) | The notification icon |
+| data.playIcon | [Resource Object](#resource-object) | The play icon |
+| data.pauseIcon | [Resource Object](#resource-object) | The pause icon |
+| data.stopIcon | [Resource Object](#resource-object) | The stop icon |
+| data.previousIcon | [Resource Object](#resource-object) | The previous icon |
+| data.nextIcon | [Resource Object](#resource-object) | The next icon |
+| data.color | `number` | The notification color in ARGB hex |
+| data.stopWithApp | `boolean` | Whether the player will be destroyed when the app is closed |
+
 #### `play()`
 Plays or resumes the current track.
 
@@ -181,20 +204,6 @@ Sets the volume of the player (a number between 0 and 1)
 | Param  | Type     | Description                       |
 | ------ | -------- | --------------------------------- |
 | volume | `number` | The volume in a range from 0 to 1 |
-
-#### `getTrack(id)`
-Gets a track structure from the queue
-
-**Returns:** `Promise<`[Track Structure](#track-structure)`>`
-
-| Param    | Type       | Description   |
-| -------- | ---------- | ------------- |
-| id       | `string`   | The track ID  |
-
-#### `getCurrentTrack()`
-Gets the current track ID of the player
-
-**Returns:** `Promise<string>`
 
 #### `getVolume()`
 Gets the current volume of the player (a number between 0 and 1)
@@ -221,40 +230,27 @@ Gets the state of the player
 
 **Returns:** `Promise<`[State Constant](#state)`>`
 
-#### `on(type, callback)`
-Registers an event listener
+#### `getCastState()`
+Gets the state of the cast integration
 
-| Param    | Type     | Description            |
-| -------- | -------- | ---------------------- |
-| type     | `string` | The event type         |
-| callback | `function(object)` | The callback |
-
-#### `off(type, callback)`
-Removes an event listener
-
-| Param    | Type     | Description            |
-| -------- | -------- | ---------------------- |
-| type     | `string` | The event type         |
-| callback | `function(object)` | The callback |
+**Returns:** `Promise<`[Cast State Constant](#cast-state)`>`
 
 ## Events
 
 ### Media Controls
-#### `load`
-Fired when the user presses the load button
 
-#### `play`
-Fired when the user presses the play button
+#### `remote-play`
+Fired when the user presses the play button. Only fired if the `CAPABILITY_PLAY` is allowed or if the audio focus is restored.
 
-#### `playFromId`
-Fired when the user selects a track from an external device. Required for Android Auto support.
+#### `remote-play-id`
+Fired when the user selects a track from an external device. Required for Android Auto support. Only fired if the `CAPABILITY_PLAY_FROM_ID` is allowed.
 
 | Param | Type     | Description   |
 | ----- | -------- | ------------- |
 | id    | `string` | The track id  |
 
-#### `playFromSearch`
-Fired when the user searches for a track (usually voice search). Required for Android Auto support.
+#### `remote-play-search`
+Fired when the user searches for a track (usually voice search). Required for Android Auto support. Only fired if the `CAPABILITY_PLAY_FROM_SEARCH` is allowed.
 
 Every parameter except `query` may or may not be provided.
 In the case where `query` is empty, feel free to select any track to play.
@@ -269,40 +265,40 @@ In the case where `query` is empty, feel free to select any track to play.
 | genre    | `string` | The track genre |
 | playlist | `string` | The track playlist |
 
-#### `pause`
-Fired when the user presses the pause button
+#### `remote-pause`
+Fired when the user presses the pause button. Only fired if the `CAPABILITY_PAUSE` is allowed or if the audio focus is lost.
 
-#### `stop`
-Fired when the user presses the stop button
+#### `remote-stop`
+Fired when the user presses the stop button. Only fired if the `CAPABILITY_STOP` is allowed.
 
-#### `skip`
-Fired when the user skips to a track in the queue
+#### `remote-skip`
+Fired when the user skips to a track in the queue. Only fired if the `CAPABILITY_SKIP` is allowed.
 
 | Param | Type     | Description   |
 | ----- | -------- | ------------- |
 | id    | `string` | The track id  |
 
-#### `skipToNext`
-Fired when the user presses the next track button
+#### `remote-next`
+Fired when the user presses the next track button. Only fired if the `CAPABILITY_SKIP_TO_NEXT` is allowed.
 
-#### `skipToPrevious`
-Fired when the user presses the previous track button
+#### `remote-previous`
+Fired when the user presses the previous track button. Only fired if the `CAPABILITY_SKIP_TO_PREVIOUS` is allowed.
 
-#### `seekTo`
-Fired when the user changes the position of the timeline
+#### `remote-seek`
+Fired when the user changes the position of the timeline. Only fired if the `CAPABILITY_SEEK_TO` is allowed.
 
 | Param    | Type     | Description   |
 | -------- | -------- | ------------- |
 | position | `number` | The position in seconds |
 
-#### `setRating`
-Fired when the user changes the rating for the track
+#### `remote-set-rating`
+Fired when the user changes the rating for the track. Only fired if the `CAPABILITY_SET_RATING` is allowed.
 
 | Param  | Type     | Description   |
 | ------ | -------- | ------------- |
-| rating | Depends on the [rating type](#rating) | The rating that was set |
+| rating | Depends on the [Rating Type](#rating) | The rating that was set |
 
-#### `duck`
+#### `remote-duck`
 Fired when the device needs the player to lower the volume for a short amount of time.
 The original volume can be restored when `ducking` is false. You can also opt to pause the player instead of lowering its volume.
 
@@ -312,20 +308,26 @@ The original volume can be restored when `ducking` is false. You can also opt to
 
 ### Player
 #### `playback-state`
-Fired when the state of the player changes
+Fired when the state of the player changes.
 
 | Param | Type     | Description   |
 | ----- | -------- | ------------- |
 | state | [State Constant](#state) | The new state |
 
-#### `playback-loaded`
-Fired when a track is loaded
+#### `playback-track-changed`
+Fired when a track is changed.
 
-#### `playback-ended`
-Fired when a track ends
+| Param | Type     | Description   |
+| ----- | -------- | ------------- |
+| track | `string` | The previous track id. Might be null |
+| position | `number` | The previous track position in seconds |
+| nextTrack | `string` | The next track id. Might be null |
+
+#### `playback-queue-ended`
+Fired when the queue reaches the end.
 
 #### `playback-error`
-Fired when an error occurs
+Fired when an error occurs.
 
 | Param  | Type     | Description   |
 | ------ | -------- | ------------- |
@@ -333,14 +335,14 @@ Fired when an error occurs
 
 ### Cast
 #### `cast-state`
-Fired when the state of the Google Cast integration changes
+Fired when the state of the Google Cast integration changes.
 
 | Param | Type     | Description   |
 | ----- | -------- | ------------- |
 | state | [Cast State Constant](#cast-state) | The new state |
 
 #### `cast-connecting`
-Fired when a device is selected by the user and starts connecting
+Fired when a device starts connecting after being selected by the user.
 
 | Param    | Type      | Description  |
 | -------- | --------- | ------------ |
@@ -355,7 +357,7 @@ Fired when a device is selected by the user and starts connecting
 Fired when the device is connected. At this point, the local playback stops and all player-related functions are sent directly to the cast application.
 
 #### `cast-connection-failed`
-Fired when the connection fails
+Fired when the connection fails.
 
 | Param    | Type     | Description  |
 | -------- | -------- | ------------ |
@@ -363,10 +365,10 @@ Fired when the connection fails
 | reason   | `string` | The reason why the connection failed |
 
 #### `cast-disconnecting`
-Fired when the connected device is disconnecting
+Fired when the connected device is disconnecting.
 
 #### `cast-disconnected`
-Fired when the device is disconnected. At this point, all player-related functions will target the local playback.
+Fired when the device is disconnected. At this point, the local playback is restored and all player-related functions will target the local playback.
 
 ## Objects
 ### Track Structure
