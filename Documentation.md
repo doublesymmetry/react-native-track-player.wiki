@@ -13,6 +13,9 @@
   * [Media Controls](#media-controls)
   * [Player](#player)
   * [Cast](#cast)
+* [Components](#components)
+  * [ProgressComponent](#progresscomponent)
+  * [CastButton](#castbutton)
 * [Objects](#objects)
   * [Track Structure](#track-structure)
   * [Resource Object](#resource-object)
@@ -102,7 +105,7 @@ Registers an event handler. This function should only be called once, and should
 
 | Param   | Type     | Description   |
 | ------- | -------- | ------------- |
-| handler | `function` | The function that returns an event handler |
+| handler | `function` | The function that acts as an event handler |
 
 ### Queue Functions
 #### `add(tracks, insertBeforeId)`
@@ -369,6 +372,19 @@ Fired when the connected device is disconnecting.
 
 #### `cast-disconnected`
 Fired when the device is disconnected. At this point, the local playback is restored and all player-related functions will target the local playback.
+
+## Components
+### ProgressComponent
+A component base that updates itself every second with a new position. Your app should extend it with a custom render.
+
+| State    | Type     | Description  |
+| -------- | -------- | ------------ |
+| position | `number` | The current position in seconds |
+
+### CastButton
+A button that allows the user to connect to a cast device. It manages its visibility automatically based on the cast state.
+
+**Props:** See [ViewPropTypes](https://facebook.github.io/react-native/docs/viewproptypes.html#props)
 
 ## Objects
 ### Track Structure
