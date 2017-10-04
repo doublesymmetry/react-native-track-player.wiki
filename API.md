@@ -91,13 +91,13 @@ TrackPlayer.remove([trackId1, trackId2]);
 ```
 
 ## Receiving Events
-![Handling Events](https://i.imgur.com/VoYykYx.png)
+![Handling Events](https://i.imgur.com/prE9ze6.png)
 
 Events are sent directly to a event handler
 
 ```javascript
 // This must be register in the same place that you've registered the main component (AppRegistry.registerComponent)
-TrackPlayer.registerEventHandler(() => require('./player-handler.js'));
+TrackPlayer.registerEventHandler(require('./player-handler.js'));
 ```
 
 ```javascript
@@ -127,6 +127,24 @@ module.exports = async (data) {
     }
     // ...
 };
+```
+
+## Progress
+Music apps usually need an automated way to update its progress, for that, we created a React Component that updates itself. You can build your own player bar on top of it:
+
+```js
+class MyPlayerBar extends TrackPlayer.ProgressComponent {
+
+    render() {
+        return (
+            <View>
+                <Text>{formatTime(this.props.position)}</Text>
+                <ProgressBar progress={this.props.position}>
+            </View>
+        );
+    }
+    
+}
 ```
 
 ## Google Cast
