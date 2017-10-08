@@ -374,14 +374,21 @@ Fired when the connected device is disconnecting.
 Fired when the device is disconnected. At this point, the local playback is restored and all player-related functions will target the local playback.
 
 ## Components
-### ProgressComponent
+#### `ProgressComponent`
 A component base that updates itself every second with a new position. Your app should extend it with a custom render.
 
 | State    | Type     | Description  |
 | -------- | -------- | ------------ |
 | position | `number` | The current position in seconds |
+| bufferedPosition | `number` | The buffered position in seconds |
+| duration | `number` | The duration in seconds |
 
-### CastButton
+| Functions | Return Type | Description  |
+| --------- | ----------- | ------------ |
+| getProgress | `number` | The current progress expressed between 0 and 1 |
+| getBufferedProgress | `number` | The buffered progress expressed between 0 and 1 |
+
+#### `CastButton`
 A button that allows the user to connect to a cast device. It manages its visibility automatically based on the cast state.
 
 **Props:** See [ViewPropTypes](https://facebook.github.io/react-native/docs/viewproptypes.html#props)
