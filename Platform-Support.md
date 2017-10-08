@@ -1,13 +1,15 @@
 ## Audio Sources
 | Feature | Android | iOS | Windows |
-| ------- | ------- | --- | ------- |
+| ------- | :-----: | :-: | :-----: |
 | App bundle | ✓ | ✓ | ✓ |
 | Network | ✓ | ✓ | ✓ |
-| File System | ✗ | ✗ | ✗ |
+| File System* | ✓ | ✓ | ✓ |
+
+*: Prefix it with `file://`
 
 ## Stream Types
 | Feature | Android | iOS | Windows |
-| ------- | ------- | --- | ------- |
+| ------- | :-----: | :-: | :-----: |
 | HTTP streams | ✓ | ✓ | ✓ |
 | DASH | ✓ | ✗ | ✓ |
 | HLS | ✓ | ✗ | ✓ |
@@ -15,14 +17,14 @@
 
 ## Casting
 | Feature | Android | iOS | Windows |
-| ------- | ------- | --- | ------- |
+| ------- | :-----: | :-: | :-----: |
 | Default Media Receiver | ✓ | ✗ | ✗ |
 | Custom/Styled Receiver | ✓ | ✗ | ✗ |
 | Custom data in tracks | ✓ | ✗ | ✗ |
 
 ## Miscellaneous
 | Feature | Android | iOS | Windows |
-| ------- | ------- | --- | ------- |
+| ------- | :-----: | :-: | :-----: |
 | Media Controls | ✓ | ✓ | ✓ |
 | Caching | ✓ | ✗ | ✗ |
 | [[Google Cast|cast-integration]] | ✓ | ✗ | ✗ |
@@ -30,7 +32,7 @@
 
 ## Functions
 | Function | Android | iOS | Windows |
-| ------- | ------- | --- | ------- |
+| ------- | :-----: | :-: | :-----: |
 | `setupPlayer` | ✓ | ✓ | ✓ |
 | `updateOptions` | ✓ | ✓ | ✓ |
 | `play` | ✓ | ✓ | ✓ |
@@ -56,7 +58,7 @@
 
 ## Events
 | Event | Android | iOS | Windows |
-| ------- | ------- | --- | ------- |
+| ------- | :-----: | :-: | :-----: |
 | `remote-play` | ✓ | ✓ | ✓ |
 | `remote-play-id` | ✓ | ✗ | ✗ |
 | `remote-play-search` | ✓ | ✗ | ✗ |
@@ -70,10 +72,7 @@
 | `remote-duck` | ✓ | ✗ | ✗ |
 | `playback-state` | ✓ | ✓ | ✓ |
 | `playback-track-changed` | ✓ | ✓ | ✓ |
-| `playback-track-ended` | ✗ | ✓ | ✗ |
-| `playback-queue-ended` | ✓ | ✓ | ✗ |
-| `playback-progress` | ✗ | ✓ | ✗ |
-| `playback-ended` | ✗ | ✓ | ✓ |
+| `playback-queue-ended` | ✓ | ✓ | ✓ |
 | `playback-error` | ✓ | ✓ | ✓ |
 | `cast-state` | ✓ | ✗ | ✗ |
 | `cast-connecting` | ✓ | ✗ | ✗ |
