@@ -14,7 +14,7 @@ This usually takes less than a second. If the player is already initialized, the
 ### Initializing a Track
 Using the ID which was created for the player, you can add a media file from the network or from the app bundle.
 
-First of all, you need to create a [Track Structure](https://github.com/Guichaguri/react-native-track-player/wiki/Documentation#track-structure) to provide all the information for the player
+First of all, you need to create a [Track Structure](https://github.com/react-native-kit/react-native-track-player/wiki/Documentation#track-structure) to provide all the information for the player
 
 ```javascript
 var track = {
@@ -33,9 +33,9 @@ var track = {
     artwork: require('./avaritia.jpg'), // Load artwork from the app bundle
 };
 ```
-[Check the documentation](https://github.com/Guichaguri/react-native-track-player/wiki/Documentation#track-structure) for more information about the properties you can have in a track structure.
+[Check the documentation](https://github.com/react-native-kit/react-native-track-player/wiki/Documentation#track-structure) for more information about the properties you can have in a track structure.
 
-After creating it, you can [add](https://github.com/Guichaguri/react-native-track-player/wiki/Documentation#addtracks-insertbeforeid) it to the queue
+After creating it, you can [add](https://github.com/react-native-kit/react-native-track-player/wiki/Documentation#addtracks-insertbeforeid) it to the queue
 
 ```javascript
 // Adding to the queue
@@ -46,7 +46,7 @@ TrackPlayer.add([track, track2]).then(function() {
 ```
 
 ### Player Information
-After a media file has been loaded, you can get information about it (such as retrieving the [state](https://github.com/Guichaguri/react-native-track-player/wiki/Documentation#state))
+After a media file has been loaded, you can get information about it (such as retrieving the [state](https://github.com/react-native-kit/react-native-track-player/wiki/Documentation#state))
 
 ```javascript
 // State is one of STATE_NONE, STATE_PLAYING, STATE_PAUSED, STATE_STOPPED, STATE_BUFFERING
@@ -109,7 +109,7 @@ module.exports = async (data) => {
 
 The data that you'll receive is an object with the event type (`type`) and other parameters based on the event.
 
-For a list of event types, [check the documentation](https://github.com/Guichaguri/react-native-track-player/wiki/Documentation#events).
+For a list of event types, [check the documentation](https://github.com/react-native-kit/react-native-track-player/wiki/Documentation#events).
 
 The media controls events are only fired by the main player and only when the capabilities allow them to.
 
@@ -120,10 +120,10 @@ module.exports = async (data) {
         // Update the UI with the new state
     } else if(data.type == 'remote-play') {
         // The play button was pressed, we can forward this command to the player using
-        // TrackPlayer.play(data.player)
+        //TrackPlayer.play();
     } else if(data.type == 'remote-seek') {
         // Again, we can forward this command to the player using
-        // TrackPlayer.seekTo(data.player, data.position);
+        //TrackPlayer.seekTo(data.position);
     }
     // ...
 };
@@ -138,14 +138,19 @@ class MyPlayerBar extends TrackPlayer.ProgressComponent {
     render() {
         return (
             <View>
-                <Text>{formatTime(this.props.position)}</Text>
-                <ProgressBar progress={this.props.position}>
+                <Text>{formatTime(this.state.position)}</Text>
+                <ProgressBar
+                    progress={this.getProgress()}
+                    buffered={this.getBufferedProgress()}
+                />
             </View>
         );
     }
     
 }
 ```
+
+You can find more information about the ProgressComponent in the [documentation](https://github.com/react-native-kit/react-native-track-player/wiki/Documentation#progresscomponent).
 
 ## Google Cast
 You can easily enable support for Google Cast devices (Chromecast, Chromecast built-in, Google Home, etc) with just a few steps
@@ -175,7 +180,7 @@ You can also call this function multiple times, you don't need to specify all th
 
 It's recommended to set the options right before using any other function (other than `setupPlayer`)
 
-For more information about the properties you can set, [check the documentation](https://github.com/Guichaguri/react-native-track-player/wiki/Documentation#updateoptionsdata).
+For more information about the properties you can set, [check the documentation](https://github.com/react-native-kit/react-native-track-player/wiki/Documentation#updateoptionsdata).
 ```javascript
 TrackPlayer.updateOptions({
     // One of RATING_HEART, RATING_THUMBS_UP_DOWN, RATING_3_STARS, RATING_4_STARS, RATING_5_STARS, RATING_PERCENTAGE
