@@ -12,10 +12,11 @@ Run the command below and the module will be automatically linked
 react-native link
 ```
 
-This is the easiest way to link, but if it doesn't work, follow the manual instructions below
+This is the easiest way to link it, but if it doesn't work, follow the manual instructions below
 
 ## Manual Link
 ### Android
+Edit the following files:
 
 **android/app/build.gradle**
 ```diff
@@ -55,11 +56,61 @@ public class MainApplication extends Application implements ReactApplication {
   }
 ```
 
+### iOS
+
+// TODO
+
+### Windows
+
+1. Open your app in Visual Studio
+2. Add `node_modules/react-native-track-player/windows/RNTrackPlayer/RNTrackPlayer.csproj` as an "existing project" in Visual Studio
+3. Add it as a reference in your app
+4. Update `MainPage.cs` with the following additions:
+
+```diff
+// ...
++using TrackPlayer;
+
+// ...
+    class MainPage : ReactPage
+    {
+        // ...
+
+        public override List<IReactPackage> Packages
+        {
+            get
+            {
+                return new List<IReactPackage>
+                {
+                    new MainReactPackage(),
++                   new TrackPlayerPackage(),
+                };
+            }
+        }
+
+        // ...
+    }
+}
+```
+
+For more details (and screenshots), follow the [official linking guide](https://github.com/Microsoft/react-native-windows/blob/master/docs/LinkingLibrariesWindows.md).
+
 ## Building
 ### Android
 To build your app on Android, you will need to make sure the Google Play Services SDK is installed.
 
 Open the Android SDK Manager, go to the "Extras" section and install "Google Play services"
+
+## Unstable
+If you want to try the latest features, you can install the module directly from GitHub using:
+
+```js
+npm install --save react-native-kit/react-native-track-player#dev
+```
+
+To update it, run the same command again.
+
+Note: You don't need to link the module after updating it.
 
 ## Next
 You can choose the build preferences for your app using `track-player.json`. See more [[here|build-preferences]].
