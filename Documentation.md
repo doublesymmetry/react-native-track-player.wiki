@@ -420,6 +420,6 @@ Only the `id`, `url`, `title` and `artist` are required for basic playback
 `sendUrl` and `customData` should only be specified if you're using a custom receiver
 
 ### Resource Object
-Resource objects are the result of `require` for files.
+Resource objects are the result of `require`/`import` for files.
 
 For more information about Resource Objects, read the [Images](https://facebook.github.io/react-native/docs/images.html) section of the React Native documentation
