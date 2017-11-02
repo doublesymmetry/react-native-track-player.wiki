@@ -1,16 +1,18 @@
 ## Audio Sources
 | Feature | Android | iOS | Windows |
 | ------- | :-----: | :-: | :-----: |
-| App bundle | ✓ | ✓ | ✓ |
+| App bundle¹ | ✓ | ✓ | ✓ |
 | Network | ✓ | ✓ | ✓ |
-| File System* | ✓ | ✓ | ✓ |
+| File System² | ✓ | ✓ | ✓ |
 
-*: Prefix it with `file://`
+¹: Use `require` or `import`
+
+²: Prefix the file path with `file:///`
 
 ## Stream Types
 | Feature | Android | iOS | Windows |
 | ------- | :-----: | :-: | :-----: |
-| HTTP streams | ✓ | ✓ | ✓ |
+| Regular Streams | ✓ | ✓ | ✓ |
 | DASH | ✓ | ✗ | ✓ |
 | HLS | ✓ | ✗ | ✓ |
 | SmoothStreaming | ✓ | ✗ | ✗ |
@@ -18,17 +20,20 @@
 ## Casting
 | Feature | Android | iOS | Windows |
 | ------- | :-----: | :-: | :-----: |
-| Default Media Receiver | ✓ | ✗ | ✗ |
-| Custom/Styled Receiver | ✓ | ✗ | ✗ |
-| Custom data in tracks | ✓ | ✗ | ✗ |
+| Google Cast¹ | ✓ | ✗ | ✗ |
+| Miracast/DLNA | ✗ | ✗ | ✗ |
+| AirPlay | ✗ | ✗ | ✗ |
+
+¹: Read more in [[Google Cast Integration|cast-integration]]
 
 ## Miscellaneous
 | Feature | Android | iOS | Windows |
 | ------- | :-----: | :-: | :-----: |
 | Media Controls | ✓ | ✓ | ✓ |
 | Caching | ✓ | ✗ | ✗ |
-| [[Google Cast|cast-integration]] | ✓ | ✗ | ✗ |
-| [[Background Mode|background-mode]] | ✓ | ✓ | ✓ |
+| Background Mode¹ | ✓ | ✓ | ✓ |
+
+¹: Read more in [[Background Mode|background-mode]]
 
 ## Functions
 | Function | Android | iOS | Windows |
