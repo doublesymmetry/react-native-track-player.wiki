@@ -112,5 +112,10 @@ To update it, run the same command again.
 
 Note: You don't need to link the module after updating it.
 
+## Troubleshooting
+
+#### iOS: `library not found for -lswiftCoreAudio for architecture x86_64`
+Because the iOS module uses Swift, if the user is using a standard react-native application they'll need to add support for Swift in the project. This can be easily by adding a swift file to the Xcode project -- could be called `dummy.swift` and saying yes when prompted if you'd like to generate a bridging header.
+
 ## Next
 You can choose the build preferences for your app using `track-player.json`. See more [[here|build-preferences]].
