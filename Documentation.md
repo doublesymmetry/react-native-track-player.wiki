@@ -163,6 +163,15 @@ Gets the current track ID of the player
 
 **Returns:** `Promise<string>`
 
+#### `getQueue()`
+Returns the queue
+
+**Returns:** `Promise<`Array<[Track Structure](#track-structure)>`>`
+
+
+#### `removeUpcomingTracks()`
+Clears any upcoming tracks from the queue
+
 ### Player Functions
 #### `updateOptions(data)`
 Updates the configuration for the components.
