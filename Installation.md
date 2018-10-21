@@ -39,7 +39,7 @@ include ':app'
 ```diff
 // ...
 
-+import guichaguri.trackplayer.TrackPlayer;
++import com.guichaguri.trackplayer.TrackPlayer;
 
 public class MainApplication extends Application implements ReactApplication {
     // ...
