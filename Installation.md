@@ -117,7 +117,22 @@ Note: You don't need to link the module after updating it.
 #### iOS: `library not found for -lswiftCoreAudio for architecture x86_64`
 Because the iOS module uses Swift, if the user is using a standard react-native application they'll need to add support for Swift in the project. This can be easily by adding a swift file to the Xcode project -- could be called `dummy.swift` and saying yes when prompted if you'd like to generate a bridging header.
 
-![Importing Swift](https://developer.apple.com/library/content/documentation/Swift/Conceptual/BuildingCocoaApps/Art/bridgingheader_2x.png)
+![Importing Swift](https://i.imgur.com/CBqBcWs.png)
+
+#### Android: `CIRCULAR REFERENCE:com.android.tools.r8.ApiLevelException: Default interface methods are only supported starting with Android N (--min-api 24)`
+Since version 1.0.0, we began using a few Java 8 features in the project to reduce the code size.
+
+To fix the issue, add the following options to your `android/app/build.gradle` file:
+```diff
+android {
+    ...
++   compileOptions {
++       sourceCompatibility JavaVersion.VERSION_1_8
++       targetCompatibility JavaVersion.VERSION_1_8
++   }
+    ...
+}
+```
 
 ## Next
 You can choose the build preferences for your app using `track-player.json`. See more [[here|build-preferences]].
