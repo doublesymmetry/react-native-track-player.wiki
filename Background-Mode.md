@@ -7,6 +7,11 @@ TrackPlayer.updateOptions({
 });
 ```
 
+While your app is in background, the UI might unmount, but you can still handle the events through the playback service.
+
+### Notification
+The notification will be visible as long as the playback service runs. Your app will be opened when it is clicked, you can implement a custom initialization (e.g.: opening directly the player UI) by using the [Linking API](https://facebook.github.io/react-native/docs/linking) looking for the `trackplayer://notification.click` URI.
+
 ## iOS
 The background support requires you to activate the background capability in Xcode. Without activating it, the audio will only play when the app is in foreground.
 
