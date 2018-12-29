@@ -9,19 +9,32 @@ TrackPlayer.setupPlayer().then(() => {
 ```
 This usually takes less than a second. If the player is already initialized, the promise is resolved immediately.
 
+You also need to register a playback service right after you have registered the main component of your app:
+```javascript
+//AppRegistry.registerComponent(...);
+TrackPlayer.registerPlaybackService(() => require('service.js'));
+```
+```javascript
+// service.js
+module.exports = async function() {
+	// ...
+}
+```
+
 ## Controlling the Player
 
 ### Initializing a Track
-Using the ID which was created for the player, you can add a media file from the network or from the app bundle.
+Using the newly created player, you can add a media file from the network or from the app bundle.
 
 First of all, you need to create a [Track Structure](https://github.com/react-native-kit/react-native-track-player/wiki/Documentation#track-structure) to provide all the information for the player
 
 ```javascript
 var track = {
-    id: 'unique track id',
+    id: 'unique track id', // Must be a string, required
     
     url: 'http://example.com/avaritia.mp3', // Load media from the network
-    url: require('./avaritia.mp4'), // Load media from the app bundle
+    url: require('./avaritia.ogg'), // Load media from the app bundle
+    url: 'file:///storage/sdcard0/Music/avaritia.wav' // Load media from the file system 
 
     title: 'Avaritia',
     artist: 'deadmau5',
@@ -31,11 +44,12 @@ var track = {
     
     artwork: 'http://example.com/avaritia.png', // Load artwork from the network
     artwork: require('./avaritia.jpg'), // Load artwork from the app bundle
+    artwork: 'file:///storage/sdcard0/Downloads/artwork.png' // Load artwork from the file system
 };
 ```
 [Check the documentation](https://github.com/react-native-kit/react-native-track-player/wiki/Documentation#track-structure) for more information about the properties you can have in a track structure.
 
-After creating it, you can [add](https://github.com/react-native-kit/react-native-track-player/wiki/Documentation#addtracks-insertbeforeid) it to the queue
+After creating it, you can [add](https://github.com/react-native-kit/react-native-track-player/wiki/Documentation#addtracks-insertbeforeid) it to the queue:
 
 ```javascript
 // Adding to the queue
@@ -53,6 +67,7 @@ After a media file has been loaded, you can get information about it (such as re
 let state = await TrackPlayer.getState();
 
 let trackId = await TrackPlayer.getCurrentTrack();
+let trackObject = await TrackPlayer.getTrack(trackId);
 
 // Position, buffered position and duration return values in seconds
 let position = await TrackPlayer.getPosition();
@@ -75,7 +90,7 @@ TrackPlayer.reset();
 // Seeks to a position in seconds. Can only be called after the player has been loaded
 TrackPlayer.seekTo(12.5);
 
-// The volume must be a number from 0 to 1.
+// The volume must be a number between 0 to 1.
 TrackPlayer.setVolume(0.5);
 ```
 
@@ -88,46 +103,82 @@ TrackPlayer.skipToPrevious();
 
 // Removing from the queue
 TrackPlayer.remove([trackId1, trackId2]);
-```
 
+// Retrieving the queue
+let tracks = await TrackPlayer.getQueue();
+```
 ## Receiving Events
-![Handling Events](https://i.imgur.com/prE9ze6.png)
+![Handling Events](https://i.imgur.com/gnsmHvU.png)
 
-Events are sent directly to a event handler
+### React components
+* Works as long as the UI is mounted
+* Should only be used to update the UI state
 
+Events inside React components can be used to:
+* Update the state about the current playing track
+* Update the state about the current playback state
+
+#### Example
+```js
+class PlayerInfo extends Component {
+
+	componentDidMount() {
+		// Adds an event handler for the playback-track-changed event
+		this.onTrackChange = TrackPlayer.addEventHandler('playback-track-changed', async (data) => {
+			
+			const track = await TrackPlayer.getTrack(data.nextTrack);
+			this.setState({trackTitle: track.title});
+			
+		});
+	}
+	
+	componentWillUnmount() {
+		// Removes the event handler
+		this.onTrackChange.remove();
+	}
+
+	render() {
+		return (
+			<Text>{this.state.trackTitle}</Text>
+		);
+	}
+
+}
+```
+
+### Playback Service
+* Works as long as the player runs
+* May run while the app is in background (without the UI mounted)
+* Should be used to run any code that should be directly tied to the player
+
+The player service can be used to:
+* Process media buttons
+* Add more tracks when the queue exhausts
+* Playback analytics
+
+#### Example
 ```javascript
-// This must be register in the same place that you've registered the main component (AppRegistry.registerComponent)
-TrackPlayer.registerEventHandler(require('./player-handler.js'));
+// This needs to go right after you register the main component of your app
+//AppRegistry.registerComponent(...)
+TrackPlayer.registerPlaybackService(() => require('./service.js'));
 ```
 
 ```javascript
-// player-handler.js
-module.exports = async (data) => {
-    // Handles the player event
+// service.js
+module.exports = async function() {
+
+	TrackPlayer.addEventHandler('remote-play', () => TrackPlayer.play());
+
+	TrackPlayer.addEventHandler('remote-pause', () => TrackPlayer.pause());
+
+	TrackPlayer.addEventHandler('remote-stop', () => TrackPlayer.destroy());
+
+	// ...
+	
 };
 ```
 
-The data that you'll receive is an object with the event type (`type`) and other parameters based on the event.
-
-For a list of event types, [check the documentation](https://github.com/react-native-kit/react-native-track-player/wiki/Documentation#events).
-
-The media controls events are only fired by the main player and only when the capabilities allow them to.
-
-#### Examples
-```javascript
-module.exports = async (data) {
-    if(data.type == 'playback-state') {
-        // Update the UI with the new state
-    } else if(data.type == 'remote-play') {
-        // The play button was pressed, we can forward this command to the player using
-        //TrackPlayer.play();
-    } else if(data.type == 'remote-seek') {
-        // Again, we can forward this command to the player using
-        //TrackPlayer.seekTo(data.position);
-    }
-    // ...
-};
-```
+You can find a full list of events (and its parameters) in the [full documentation reference](https://github.com/react-native-kit/react-native-track-player/wiki/Documentation#events).
 
 ## Progress
 Music apps usually need an automated way to update its progress, for that, we created a React Component that updates itself. You can build your own player bar on top of it:
@@ -150,28 +201,11 @@ class MyPlayerBar extends TrackPlayer.ProgressComponent {
 }
 ```
 
+Note: `formatTime` and `ProgressBar` are just examples, replace them with your own implementation.
+
+Be careful, as the component will be re-rendered every progress update!
+
 You can find more information about the ProgressComponent in the [documentation](https://github.com/react-native-kit/react-native-track-player/wiki/Documentation#progresscomponent).
-
-## Google Cast
-You can easily enable support for Google Cast devices (Chromecast, Chromecast built-in, Google Home, etc) with just a few steps
-
-### Button
-First of all, you'll need to add a cast button. The button manages its visibility automatically, depending whether there are Google Cast devices available.
-
-```javascript
-import {CastButton} from 'react-native-track-player'
-
-// ...
-render() {
-    return <CastButton />
-}
-```
-
-That's basically it! The button will automatically handle everything for you: device selection, connection, change the player, move the queue, etc.
-
-You can listen to [cast events](https://github.com/Guichaguri/react-native-track-player/wiki/Documentation#cast) which will provide information about device connections.
-
-For more information about Google Cast (such as how to use a custom receiver application), read [[Cast Integration|cast-integration]].
 
 ## Options
 You can define the rating type, capabilities, icons, etc.
@@ -185,27 +219,34 @@ For more information about the properties you can set, [check the documentation]
 TrackPlayer.updateOptions({
     // One of RATING_HEART, RATING_THUMBS_UP_DOWN, RATING_3_STARS, RATING_4_STARS, RATING_5_STARS, RATING_PERCENTAGE
     ratingType: TrackPlayer.RATING_5_STARS,
-
-    // The maximum height or width that the artwork can have. It will be resized when necessary. The lower the number is, the lower is the memory used
-    maxArtworkSize: 800,
+    
+    // Whether the player should stop running when the app is closed on Android
+    stopWithApp: false,
 
     // An array of media controls capabilities
     // Can contain CAPABILITY_PLAY, CAPABILITY_PAUSE, CAPABILITY_STOP, CAPABILITY_SEEK_TO,
     // CAPABILITY_SKIP_TO_NEXT, CAPABILITY_SKIP_TO_PREVIOUS, CAPABILITY_SET_RATING
     capabilities: [
         TrackPlayer.CAPABILITY_PLAY,
-        TrackPlayer.CAPABILITY_PAUSE
+        TrackPlayer.CAPABILITY_PAUSE,
+        TrackPlayer.CAPABILITY_STOP
     ],
+    
+    // An array of capabilities that will show up when the notification is in the compact form on Android
+    compactCapabilities: [
+	    TrackPlayer.CAPABILITY_PLAY,
+        TrackPlayer.CAPABILITY_PAUSE
+    ]
 
-    // Icons for the notification (if you don't like the default ones)
+    // Icons for the notification on Android (if you don't like the default ones)
     playIcon: require('./play-icon.png'),
     pauseIcon: require('./pause-icon.png'),
     stopIcon: require('./stop-icon.png'),
     previousIcon: require('./previous-icon.png'),
     nextIcon: require('./next-icon.png'),
     icon: require('./notification-icon.png'), // The notification icon
-
-    // Notification Color (Must be an ARGB Hexadecimal number)
-    color: 0x2ecc71
 });
 ```
+
+### Notes
+* Due to the notification not being swipable, we highly recommend you to have a stop button in the notification. The button should `destroy()` the player.
