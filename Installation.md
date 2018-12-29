@@ -1,7 +1,11 @@
 ## Installing
-Install the module from NPM
+Install the module from npm or Yarn
 ```
 npm install --save react-native-track-player
+```
+
+```
+yarn add react-native-track-player
 ```
 
 After installing it, you will need to link it.
@@ -133,6 +137,9 @@ android {
     ...
 }
 ```
+
+#### Android: `com.facebook.react.common.JavascriptException: No task registered for key TrackPlayer`
+The playback service requires a headless task to be registered. You have to either register it with `registerPlaybackService` or `registerEventHandler`.
 
 ## Next
 You can choose the build preferences for your app using `track-player.json`. See more [[here|build-preferences]].
