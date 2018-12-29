@@ -116,6 +116,10 @@ Adds a new event listener.
 
 You can find a list of events in the [events section](#events).
 
+This function returns an event subscription instance that can be stored and removed after by executing `remove()`.
+
+**Returns:** `EmitterSubscription`
+
 | Param    | Type     | Description   |
 | -------- | -------- | ------------- |
 | event    | `string` | The event name |
