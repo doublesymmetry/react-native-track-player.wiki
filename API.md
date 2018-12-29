@@ -124,7 +124,7 @@ class PlayerInfo extends Component {
 
 	componentDidMount() {
 		// Adds an event handler for the playback-track-changed event
-		this.onTrackChange = TrackPlayer.addEventHandler('playback-track-changed', async (data) => {
+		this.onTrackChange = TrackPlayer.addEventListener('playback-track-changed', async (data) => {
 			
 			const track = await TrackPlayer.getTrack(data.nextTrack);
 			this.setState({trackTitle: track.title});
@@ -167,11 +167,11 @@ TrackPlayer.registerPlaybackService(() => require('./service.js'));
 // service.js
 module.exports = async function() {
 
-	TrackPlayer.addEventHandler('remote-play', () => TrackPlayer.play());
+	TrackPlayer.addEventListener('remote-play', () => TrackPlayer.play());
 
-	TrackPlayer.addEventHandler('remote-pause', () => TrackPlayer.pause());
+	TrackPlayer.addEventListener('remote-pause', () => TrackPlayer.pause());
 
-	TrackPlayer.addEventHandler('remote-stop', () => TrackPlayer.destroy());
+	TrackPlayer.addEventListener('remote-stop', () => TrackPlayer.destroy());
 
 	// ...
 	
