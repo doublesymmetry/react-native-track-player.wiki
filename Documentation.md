@@ -1,10 +1,11 @@
+
 ## Summary
 
 * [Constants](#constants)
   * [State](#state)
   * [Rating](#rating)
   * [Capability](#capability)
-  * [Cast State](#cast-state)
+  * [Pitch Algorithm](#pitch-algorithm)
 * [Functions](#functions)
   * [Lifecycle](#lifecycle-functions)
   * [Queue](#queue-functions)
@@ -12,10 +13,8 @@
 * [Events](#events)
   * [Media Controls](#media-controls)
   * [Player](#player)
-  * [Cast](#cast)
 * [Components](#components)
   * [ProgressComponent](#progresscomponent)
-  * [CastButton](#castbutton)
 * [Objects](#objects)
   * [Track Structure](#track-structure)
   * [Resource Object](#resource-object)
@@ -68,16 +67,18 @@ Capability indicating the ability to skip to the next track
 Capability indicating the ability to skip to the previous track
 #### `CAPABILITY_SET_RATING`
 Capability indicating the ability to set the rating value based on the rating type
+#### `CAPABILITY_JUMP_FORWARD`
+Capability indicating the ability to jump forward by the amount of seconds specified in the options
+#### `CAPABILITY_JUMP_BACKWARD`
+Capability indicating the ability to jump backward by the amount of seconds specified in the options
 
-### Cast State
-#### `CAST_NO_DEVICES_AVAILABLE`
-State indicating that there are no cast devices found
-#### `CAST_NOT_CONNECTED`
-State indicating that there are devices, but it's not connect to any of them
-#### `CAST_CONNECTING`
-State indicating that a device connecting
-#### `CAST_CONNECTED`
-State indicating that a device is connected
+### Pitch Algorithm
+#### `PITCH_ALGORITHM_LINEAR`
+An algorithm suitable for general use.
+#### `PITCH_ALGORITHM_MUSIC`
+An algorithm suitable for music.
+#### `PITCH_ALGORITHM_VOICE`
+An algorithm suitable for voice.
 
 ## Functions
 ### Lifecycle Functions
@@ -94,13 +95,35 @@ You should always call this function (even without any options set) before using
 | options.minBuffer | `number` | Minimum time in seconds that needs to be buffered |
 | options.maxBuffer | `number` | Maximum time in seconds that needs to be buffered |
 | options.playBuffer | `number` | Minimum time in seconds that needs to be buffered to start playing |
-| options.maxCacheFiles | `number` | Maximum amount of files cached |
 | options.maxCacheSize | `number` | Maximum cache size in kilobytes |
 
 #### `destroy()`
-Destroys the player, cleaning up its components. After executing this function, you won't be able to use the player anymore, unless you call `setupPlayer()` again.
+Destroys the player, cleaning up its resources. After executing this function, you won't be able to use the player anymore, unless you call `setupPlayer()` again.
+
+#### `registerPlaybackService(serviceProvider)`
+Register the playback service. The service will run as long as the player runs.
+
+This function should only be called once, and should be registered right after registering your React application with `AppRegistry`.
+
+You should use the playback service to register the event handlers that must be directly tied to the player, as the playback service might keep running when the app is in background.
+
+| Param   | Type     | Description   |
+| ------- | -------- | ------------- |
+| serviceProvider | `function` | The function that must return an async service function. |
+
+#### `addEventListener(event, listener)`
+Adds a new event listener.
+
+You can find a list of events in the [events section](#events).
+
+| Param    | Type     | Description   |
+| -------- | -------- | ------------- |
+| event    | `string` | The event name |
+| listener | `function(data)` | The listener function |
 
 #### `registerEventHandler(handler)`
+**DEPRECATED**: Use registerPlaybackService and addEventListener instead.
+
 Registers an event handler. This function should only be called once, and should be registered right after registering your React application with `AppRegistry`.
 
 | Param   | Type     | Description   |
@@ -164,13 +187,12 @@ Gets the current track ID of the player
 **Returns:** `Promise<string>`
 
 #### `getQueue()`
-Returns the queue
+Gets the whole queue
 
-**Returns:** `Promise<`Array<[Track Structure](#track-structure)>`>`
-
+**Returns:** `Promise<Array<`[Track Structure](#track-structure)`>>`
 
 #### `removeUpcomingTracks()`
-Clears any upcoming tracks from the queue
+Clears any upcoming tracks from the queue.
 
 ### Player Functions
 #### `updateOptions(data)`
@@ -182,8 +204,10 @@ All parameters are optional. You also only need to specify the ones you want to 
 | --------- | ---------- | -------------------- |
 | data      | `object`   | The data |
 | data.ratingType | [Rating Constant](#rating) | The rating type |
-| data.maxArtworkSize | `number` | The maximum width or height that the artwork must have |
+| data.jumpInterval | `number` | The interval in seconds for the jump forward/backward buttons |
+| data.stopWithApp | `boolean` | Whether the player will be destroyed when the app closes |
 | data.capabilities | `array` of [Capability Constants](#capability) | The media controls that will be enabled |
+| data.notificationCapabilities | `array` of [Capability Constants](#capability) | The buttons that it will show in the notification. Defaults to `data.capabilities`  |
 | data.compactCapabilities | `array` of [Capability Constants](#capability) | The buttons that it will show in the compact notification |
 | data.icon | [Resource Object](#resource-object) | The notification icon |
 | data.playIcon | [Resource Object](#resource-object) | The play icon |
@@ -191,8 +215,9 @@ All parameters are optional. You also only need to specify the ones you want to 
 | data.stopIcon | [Resource Object](#resource-object) | The stop icon |
 | data.previousIcon | [Resource Object](#resource-object) | The previous icon |
 | data.nextIcon | [Resource Object](#resource-object) | The next icon |
-| data.color | `number` | The notification color in ARGB hex |
-| data.stopWithApp | `boolean` | Whether the player will be destroyed when the app is closed |
+| data.rewindIcon | [Resource Object](#resource-object) | The jump backward icon |
+| data.forwardIcon | [Resource Object](#resource-object) | The jump forward icon |
+| data.color | `number` | The notification color in an ARGB hex |
 
 #### `play()`
 Plays or resumes the current track.
@@ -222,6 +247,18 @@ Gets the current volume of the player (a number between 0 and 1)
 
 **Returns:** `Promise<number>`
 
+#### `setRate(rate)`
+Sets the playback rate
+
+| Param  | Type     | Description                       |
+| ------ | -------- | --------------------------------- |
+| rate   | `number` | The playback rate being 1 the regular speed |
+
+#### `getRate()`
+Gets the playback rate, being 1 the regular speed.
+
+**Returns:** `Promise<number>`
+
 #### `getDuration()`
 Gets the duration of the current track in seconds
 
@@ -242,17 +279,12 @@ Gets the state of the player
 
 **Returns:** `Promise<`[State Constant](#state)`>`
 
-#### `getCastState()`
-Gets the state of the cast integration
-
-**Returns:** `Promise<`[Cast State Constant](#cast-state)`>`
-
 ## Events
 
 ### Media Controls
 
 #### `remote-play`
-Fired when the user presses the play button. Only fired if the `CAPABILITY_PLAY` is allowed or if the audio focus is restored.
+Fired when the user presses the play button. Only fired if the `CAPABILITY_PLAY` is allowed.
 
 #### `remote-play-id`
 Fired when the user selects a track from an external device. Required for Android Auto support. Only fired if the `CAPABILITY_PLAY_FROM_ID` is allowed.
@@ -264,7 +296,7 @@ Fired when the user selects a track from an external device. Required for Androi
 #### `remote-play-search`
 Fired when the user searches for a track (usually voice search). Required for Android Auto support. Only fired if the `CAPABILITY_PLAY_FROM_SEARCH` is allowed.
 
-Every parameter except `query` may or may not be provided.
+Every parameter except `query` is optional and may not be provided.
 In the case where `query` is empty, feel free to select any track to play.
 
 | Param    | Type     | Description   |
@@ -278,7 +310,7 @@ In the case where `query` is empty, feel free to select any track to play.
 | playlist | `string` | The track playlist |
 
 #### `remote-pause`
-Fired when the user presses the pause button. Only fired if the `CAPABILITY_PAUSE` is allowed or if the audio focus is lost.
+Fired when the user presses the pause button. Only fired if the `CAPABILITY_PAUSE` is allowed or if there's a change in outputs (e.g.: headphone disconnected).
 
 #### `remote-stop`
 Fired when the user presses the stop button. Only fired if the `CAPABILITY_STOP` is allowed.
@@ -310,12 +342,30 @@ Fired when the user changes the rating for the track. Only fired if the `CAPABIL
 | ------ | -------- | ------------- |
 | rating | Depends on the [Rating Type](#rating) | The rating that was set |
 
+#### `remote-jump-forward`
+Fired when the user presses the jump forward button. Only fired if the `CAPABILITY_JUMP_FORWARD` is allowed.
+
+| Param    | Type     | Description   |
+| -------- | -------- | ------------- |
+| interval | `number` | The number of seconds to jump forward. It's usually the `jumpInterval` set in the options. |
+
+#### `remote-jump-backward`
+Fired when the user presses the jump backward button. Only fired if the `CAPABILITY_JUMP_BACKWARD` is allowed.
+
+| Param    | Type     | Description   |
+| -------- | -------- | ------------- |
+| interval | `number` | The number of seconds to jump backward. It's usually the `jumpInterval` set in the options. |
+
 #### `remote-duck`
-Fired when the device needs the player to lower the volume for a short amount of time.
-The original volume can be restored when `ducking` is false. You can also opt to pause the player instead of lowering its volume.
+Fired when the device needs the player to pause or lower the volume for a short amount of time.
+
+-   When the event is triggered with  `paused`  set to true, you should pause your app.
+-   When the event is triggered with  `ducking`  set to true, you should either lower the volume or pause the app. If it's a music app, you probably want to lower the volume, but if it's a podcast app, you probably want to pause it for a moment.
+-   When the event is triggered and none of them are set to true, you should resume the track and set the volume back to its original value.
 
 | Param   | Type      | Description   |
 | ------- | --------- | ------------- |
+| paused  | `boolean` | Whether the player should pause the playback |
 | ducking | `boolean` | Whether the player should lower their volume |
 
 ### Player
@@ -338,49 +388,18 @@ Fired when a track is changed.
 #### `playback-queue-ended`
 Fired when the queue reaches the end.
 
+| Param | Type     | Description   |
+| ----- | -------- | ------------- |
+| track | `string` | The previous track id. Might be null |
+| position | `number` | The previous track position in seconds |
+
 #### `playback-error`
 Fired when an error occurs.
 
-| Param  | Type     | Description   |
-| ------ | -------- | ------------- |
-| error  | `string` | The error message |
-
-### Cast
-#### `cast-state`
-Fired when the state of the Google Cast integration changes.
-
-| Param | Type     | Description   |
-| ----- | -------- | ------------- |
-| state | [Cast State Constant](#cast-state) | The new state |
-
-#### `cast-connecting`
-Fired when a device starts connecting after being selected by the user.
-
-| Param    | Type      | Description  |
-| -------- | --------- | ------------ |
-| id       | `string`  | The device id |
-| version  | `string`  | The device version |
-| name     | `string`  | The friendly name of the device |
-| model    | `string`  | The model name of the device |
-| ip       | `string`  | The ip of the device |
-| port     | `number`  | The port of the device |
-
-#### `cast-connected`
-Fired when the device is connected. At this point, the local playback stops and all player-related functions are sent directly to the cast application.
-
-#### `cast-connection-failed`
-Fired when the connection fails.
-
-| Param    | Type     | Description  |
-| -------- | -------- | ------------ |
-| code     | `number` | The status code |
-| reason   | `string` | The reason why the connection failed |
-
-#### `cast-disconnecting`
-Fired when the connected device is disconnecting.
-
-#### `cast-disconnected`
-Fired when the device is disconnected. At this point, the local playback is restored and all player-related functions will target the local playback.
+| Param   | Type     | Description   |
+| ------- | -------- | ------------- |
+| code    | `string` | The error code |
+| message | `string` | The error message |
 
 ## Components
 #### `ProgressComponent`
@@ -397,11 +416,6 @@ A component base that updates itself every second with a new position. Your app 
 | getProgress | `number` | The current progress expressed between 0 and 1 |
 | getBufferedProgress | `number` | The buffered progress expressed between 0 and 1 |
 
-#### `CastButton`
-A button that allows the user to connect to a cast device. It manages its visibility automatically based on the cast state.
-
-**Props:** See [ViewPropTypes](https://facebook.github.io/react-native/docs/viewproptypes.html#props)
-
 ## Objects
 ### Track Structure
 The track structure is an object that can be used to add or load tracks into players.
@@ -413,6 +427,7 @@ Only the `id`, `url`, `title` and `artist` are required for basic playback
 | id             | `string`                    | The track ID |
 | url            | `string` or [Resource Object](#resource-object) | The media URL |
 | type           | `string`                    | Stream type. One of `dash`, `hls`, `smoothstreaming` or `default` |
+| userAgent      | `string`                    | The user agent HTTP header |
 | contentType    | `string`                    | Mime type of the media file |
 | duration       | `number`                    | The duration in seconds |
 | title          | `string`                    | The track title |
@@ -421,12 +436,9 @@ Only the `id`, `url`, `title` and `artist` are required for basic playback
 | description    | `string`                    | The track description |
 | genre          | `string`                    | The track genre |
 | date           | `string`                    | The track release date in [RFC 3339](https://www.ietf.org/rfc/rfc3339.txt) |
-| rating         | Depends on the [rating type](#rating)  | The track rating |
+| rating         | Depends on the [rating type](#rating)  | The track rating value |
 | artwork        | `string` or [Resource Object](#resource-object) | The artwork url |
-| sendUrl        | `boolean`                   | Whether the player will send the URL instead of the track ID to a cast device |
-| customData     | `object`                    | Custom data that can be sent to a cast device |
-
-`sendUrl` and `customData` should only be specified if you're using a custom receiver
+| pitchAlgorithm | [Pitch Algorithm](#pitch-algorithm) | The pitch algorithm |
 
 ### Resource Object
 Resource objects are the result of `require`/`import` for files.
