@@ -17,7 +17,7 @@ TrackPlayer.registerPlaybackService(() => require('service.js'));
 ```javascript
 // service.js
 module.exports = async function() {
-	// ...
+    // ...
 }
 ```
 
@@ -122,26 +122,26 @@ Events inside React components can be used to:
 ```js
 class PlayerInfo extends Component {
 
-	componentDidMount() {
-		// Adds an event handler for the playback-track-changed event
-		this.onTrackChange = TrackPlayer.addEventListener('playback-track-changed', async (data) => {
-			
-			const track = await TrackPlayer.getTrack(data.nextTrack);
-			this.setState({trackTitle: track.title});
-			
-		});
-	}
-	
-	componentWillUnmount() {
-		// Removes the event handler
-		this.onTrackChange.remove();
-	}
+    componentDidMount() {
+        // Adds an event handler for the playback-track-changed event
+        this.onTrackChange = TrackPlayer.addEventListener('playback-track-changed', async (data) => {
+            
+            const track = await TrackPlayer.getTrack(data.nextTrack);
+            this.setState({trackTitle: track.title});
+            
+        });
+    }
+    
+    componentWillUnmount() {
+        // Removes the event handler
+        this.onTrackChange.remove();
+    }
 
-	render() {
-		return (
-			<Text>{this.state.trackTitle}</Text>
-		);
-	}
+    render() {
+        return (
+            <Text>{this.state.trackTitle}</Text>
+        );
+    }
 
 }
 ```
@@ -167,14 +167,14 @@ TrackPlayer.registerPlaybackService(() => require('./service.js'));
 // service.js
 module.exports = async function() {
 
-	TrackPlayer.addEventListener('remote-play', () => TrackPlayer.play());
+    TrackPlayer.addEventListener('remote-play', () => TrackPlayer.play());
 
-	TrackPlayer.addEventListener('remote-pause', () => TrackPlayer.pause());
+    TrackPlayer.addEventListener('remote-pause', () => TrackPlayer.pause());
 
-	TrackPlayer.addEventListener('remote-stop', () => TrackPlayer.destroy());
+    TrackPlayer.addEventListener('remote-stop', () => TrackPlayer.destroy());
 
-	// ...
-	
+    // ...
+    
 };
 ```
 
@@ -234,7 +234,7 @@ TrackPlayer.updateOptions({
     
     // An array of capabilities that will show up when the notification is in the compact form on Android
     compactCapabilities: [
-	    TrackPlayer.CAPABILITY_PLAY,
+        TrackPlayer.CAPABILITY_PLAY,
         TrackPlayer.CAPABILITY_PAUSE
     ]
 
