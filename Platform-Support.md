@@ -40,18 +40,22 @@
 | ------- | :-----: | :-: | :-----: |
 | `setupPlayer` | ✓ | ✓ | ✓ |
 | `updateOptions` | ✓ | ✓ | ✓ |
+| `registerPlaybackService` | ✓ | ✓ | ✓ |
+| `addEventListener` | ✓ | ✓ | ✓ |
 | `play` | ✓ | ✓ | ✓ |
 | `pause` | ✓ | ✓ | ✓ |
 | `stop` | ✓ | ✓ | ✓ |
 | `reset` | ✓ | ✓ | ✓ |
 | `setVolume` | ✓ | ✓ | ✓ |
 | `getVolume` | ✓ | ✓ | ✓ |
+| `setRate` | ✓ | ✓ | ✓ |
+| `getRate` | ✓ | ✓ | ✓ |
 | `seekTo` | ✓ | ✓ | ✓ |
 | `getPosition` | ✓ | ✓ | ✓ |
 | `getBufferedPosition` | ✓ | ✓ | ✓ |
 | `getDuration` | ✓ | ✓ | ✓ |
 | `getState` | ✓ | ✓ | ✓ |
-| `getCastState` | ✓ | ✗ | ✗ |
+| `getQueue` | ✓ | ✓ | ✓ |
 | `getCurrentTrack` | ✓ | ✓ | ✓ |
 | `getTrack` | ✓ | ✓ | ✓ |
 | `add` | ✓ | ✓ | ✓ |
@@ -59,6 +63,7 @@
 | `skip` | ✓ | ✓ | ✓ |
 | `skipToPrevious` | ✓ | ✓ | ✓ |
 | `skipToNext` | ✓ | ✓ | ✓ |
+| `removeUpcomingTracks` | ✓ | ✓ | ✓ |
 | `destroy` | ✓ | ✓ | ✓ |
 
 ## Events
@@ -72,16 +77,12 @@
 | `remote-skip` | ✓ | ✗ | ✗ |
 | `remote-next` | ✓ | ✓ | ✓ |
 | `remote-previous` | ✓ | ✓ | ✓ |
-| `remote-seek` | ✓ | ✗ | ✓ |
+| `remote-seek` | ✓ | ✓ | ✓ |
 | `remote-set-rating` | ✓ | ✗ | ✗ |
+| `remote-jump-forward` | ✓ | ✓ | ✓ |
+| `remote-jump-backward` | ✓ | ✓ | ✓ |
 | `remote-duck` | ✓ | ✗ | ✗ |
 | `playback-state` | ✓ | ✓ | ✓ |
 | `playback-track-changed` | ✓ | ✓ | ✓ |
 | `playback-queue-ended` | ✓ | ✓ | ✓ |
 | `playback-error` | ✓ | ✓ | ✓ |
-| `cast-state` | ✓ | ✗ | ✗ |
-| `cast-connecting` | ✓ | ✗ | ✗ |
-| `cast-connected` | ✓ | ✗ | ✗ |
-| `cast-connection-failed` | ✓ | ✗ | ✗ |
-| `cast-disconnecting` | ✓ | ✗ | ✗ |
-| `cast-disconnected` | ✓ | ✗ | ✗ |
