@@ -61,8 +61,12 @@ public class MainApplication extends Application implements ReactApplication {
 ```
 
 ### iOS
+In Xcode:
+1. Add RNTrackPlayer.xcodeproj to Libraries.
+2. Add libRNTrackPlayer.a to Link Binary With Libraries under Build Phases.
 
-// TODO
+[More info and screenshots.](http://facebook.github.io/react-native/docs/linking-libraries-ios.html#content)
+
 
 ### Windows
 
