@@ -10,7 +10,7 @@ yarn add react-native-track-player
 
 **2. Install react-native-swift to configure your iOS project to use the module correctly**
 ```
-npm install --save react-native-track-player
+npm install --save react-native-swift
 ```
 
 ```
