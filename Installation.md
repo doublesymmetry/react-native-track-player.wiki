@@ -75,7 +75,7 @@ In Xcode:
 2. Add libRNTrackPlayer.a to Link Binary With Libraries under Build Phases.
 3. Enable swift in the project following [these instructions](#troubleshooting)
 
-[More info and screenshots.](http://facebook.github.io/react-native/docs/linking-libraries-ios.html#content)
+For more details (and screenshots), follow the [official linking guide](http://facebook.github.io/react-native/docs/linking-libraries-ios.html#content).
 
 
 ### Windows
@@ -113,17 +113,15 @@ In Xcode:
 
 For more details (and screenshots), follow the [official linking guide](https://github.com/Microsoft/react-native-windows/blob/master/docs/LinkingLibrariesWindows.md).
 
-## Building
-### Android
-To build your app on Android, you will need to make sure the Google Play Services SDK is installed.
-
-Open the Android SDK Manager, go to the "Extras" section and install "Google Play services"
-
 ## Unstable
 If you want to try the latest features, you can install the module directly from GitHub using:
 
-```js
+```
 npm install --save react-native-kit/react-native-track-player#dev
+```
+
+```
+yarn add react-native-kit/react-native-track-player#dev
 ```
 
 To update it, run the same command again.
@@ -153,7 +151,7 @@ android {
 ```
 
 #### Android: `com.facebook.react.common.JavascriptException: No task registered for key TrackPlayer`
-The playback service requires a headless task to be registered. You have to either register it with `registerPlaybackService` or `registerEventHandler`.
+The playback service requires a headless task to be registered. You have to register it with `registerPlaybackService`.
 
 ## Next
 You can choose the build preferences for your app using `track-player.json`. See more [[here|build-preferences]].
