@@ -1,11 +1,20 @@
-## Installing
-Install the module from npm or Yarn
+## Installing the packages
+**1. Install the module from npm or yarn**
 ```
 npm install --save react-native-track-player
 ```
 
 ```
 yarn add react-native-track-player
+```
+
+**2. Install react-native-swift to configure your iOS project to use the module correctly**
+```
+npm install --save react-native-track-player
+```
+
+```
+yarn add react-native-swift
 ```
 
 After installing it, you will need to link it.
@@ -64,6 +73,7 @@ public class MainApplication extends Application implements ReactApplication {
 In Xcode:
 1. Add RNTrackPlayer.xcodeproj to Libraries.
 2. Add libRNTrackPlayer.a to Link Binary With Libraries under Build Phases.
+3. Enable swift in the project following [these instructions](#troubleshooting)
 
 [More info and screenshots.](http://facebook.github.io/react-native/docs/linking-libraries-ios.html#content)
 
@@ -122,7 +132,7 @@ Note: You don't need to link the module after updating it.
 
 ## Troubleshooting
 
-#### iOS: `library not found for -lswiftCoreAudio for architecture x86_64`
+#### iOS: (Enable Swift) `library not found for -lswiftCoreAudio for architecture x86_64`
 Because the iOS module uses Swift, if the user is using a standard react-native application they'll need to add support for Swift in the project. This can be easily by adding a swift file to the Xcode project -- could be called `dummy.swift` and saying yes when prompted if you'd like to generate a bridging header.
 
 ![Importing Swift](https://i.imgur.com/CBqBcWs.png)
