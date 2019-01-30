@@ -17,7 +17,7 @@ npm install --save react-native-swift
 yarn add react-native-swift
 ```
 
-After installing it, you will need to link it.
+After installing it, you will need to link it. **Requires project to use Swift 4.2**
 
 ## Automatic Link
 Run the command below and the module will be automatically linked
