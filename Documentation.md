@@ -89,13 +89,14 @@ You should always call this function (even without any options set) before using
 
 **Returns:** `Promise`
 
-| Param   | Type     | Description   |
-| ------- | -------- | ------------- |
-| options | `object` | The options   |
-| options.minBuffer | `number` | Minimum time in seconds that needs to be buffered |
-| options.maxBuffer | `number` | Maximum time in seconds that needs to be buffered |
-| options.playBuffer | `number` | Minimum time in seconds that needs to be buffered to start playing |
-| options.maxCacheSize | `number` | Maximum cache size in kilobytes |
+| Param                | Type     | Description   | Default   |
+| -------------------- | -------- | ------------- | --------- |
+| options              | `object` | The options   |           |
+| options.minBuffer    | `number` | Minimum time in seconds that needs to be buffered | 15 |
+| options.maxBuffer    | `number` | Maximum time in seconds that needs to be buffered | 50 |
+| options.playBuffer   | `number` | Minimum time in seconds that needs to be buffered to start playing | 2.5 |
+| options.backBuffer   | `number` | Time in seconds that should be kept in the buffer behind the current playhead time. | 0 |
+| options.maxCacheSize | `number` | Maximum cache size in kilobytes | 0 |
 
 #### `destroy()`
 Destroys the player, cleaning up its resources. After executing this function, you won't be able to use the player anymore, unless you call `setupPlayer()` again.
@@ -363,14 +364,16 @@ Fired when the user presses the jump backward button. Only fired if the `CAPABIL
 #### `remote-duck`
 Fired when the device needs the player to pause or lower the volume for a short amount of time.
 
--   When the event is triggered with  `paused`  set to true, you should pause your app.
--   When the event is triggered with  `ducking`  set to true, you should either lower the volume or pause the app. If it's a music app, you probably want to lower the volume, but if it's a podcast app, you probably want to pause it for a moment.
--   When the event is triggered and none of them are set to true, you should resume the track and set the volume back to its original value.
+- When the event is triggered with `permanent` set to true, you should stop the playback.
+- When the event is triggered with `ducking` set to true, you should either lower the volume or pause the app. If it's a music app, you probably want to lower the volume, but if it's a podcast app, you probably want to pause it for a moment.
+- When the event is triggered with `paused` set to true, you should pause the playback. It will also be set to true in both cases described above.
+- When the event is triggered and none of them are set to true, you should resume the track and set the volume back to its original value.
 
-| Param   | Type      | Description   |
-| ------- | --------- | ------------- |
-| paused  | `boolean` | Whether the player should pause the playback |
-| ducking | `boolean` | Whether the player should lower their volume |
+| Param     | Type      | Description                                  |
+| --------- | --------- | -------------------------------------------- |
+| paused    | `boolean` | Whether the player should pause the playback |
+| permanent | `boolean` | Whether the player should stop the playback  |
+| ducking   | `boolean` | Whether the player should lower their volume |
 
 ### Player
 #### `playback-state`
