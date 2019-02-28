@@ -83,20 +83,24 @@ An algorithm suitable for voice.
 ## Functions
 ### Lifecycle Functions
 #### `setupPlayer(options)`
-Initializes the player with the specified options. If the player is already initialized, the promise will resolve instantly.
+Initializes the player with the specified options. These options do not apply to all platforms, see chart below.
 
-You should always call this function (even without any options set) before using the player to make sure everything is initialized
+These options are different than the ones set using `updateOptions()`. Options other than those listed below will not be applied.
+
+You should always call this function (even without any options set) before using the player to make sure everything is initialized.
+
+If the player is already initialized, the promise will resolve instantly.
 
 **Returns:** `Promise`
 
-| Param                | Type     | Description   | Default   |
-| -------------------- | -------- | ------------- | --------- |
-| options              | `object` | The options   |           |
-| options.minBuffer    | `number` | Minimum time in seconds that needs to be buffered | 15 |
-| options.maxBuffer    | `number` | Maximum time in seconds that needs to be buffered | 50 |
-| options.playBuffer   | `number` | Minimum time in seconds that needs to be buffered to start playing | 2.5 |
-| options.backBuffer   | `number` | Time in seconds that should be kept in the buffer behind the current playhead time. | 0 |
-| options.maxCacheSize | `number` | Maximum cache size in kilobytes | 0 |
+| Param                | Type     | Description   | Default   | Android | iOS | Windows |
+| -------------------- | -------- | ------------- | --------- | :-----: | :-: | :-----: |
+| options              | `object` | The options   | 
+| options.minBuffer    | `number` | Minimum time in seconds that needs to be buffered | 15 | ✓ | ✗ | ✗ |
+| options.maxBuffer    | `number` | Maximum time in seconds that needs to be buffered | 50 | ✓ | ✗ | ✗ |
+| options.playBuffer   | `number` | Minimum time in seconds that needs to be buffered to start playing | 2.5 | ✓ | ✗ | ✗ |
+| options.backBuffer   | `number` | Time in seconds that should be kept in the buffer behind the current playhead time. | 0 | ✓ | ✗ | ✗ |
+| options.maxCacheSize | `number` | Maximum cache size in kilobytes | 0 | ✓ | ✗ | ✗ |
 
 #### `destroy()`
 Destroys the player, cleaning up its resources. After executing this function, you won't be able to use the player anymore, unless you call `setupPlayer()` again.
@@ -205,24 +209,28 @@ Updates the configuration for the components.
 
 All parameters are optional. You also only need to specify the ones you want to update.
 
-| Param     | Type       | Description          |
-| --------- | ---------- | -------------------- |
+These parameters are different than the ones set using `setupPlayer()`. Parameters other than those listed below will not be applied.
+
+Some parameters are unused depending on platform.
+
+| Param     | Type       | Description          | Android | iOS | Windows |
+| --------- | ---------- | -------------------- | :-----: | :-: | :-----: |
 | data      | `object`   | The data |
-| data.ratingType | [Rating Constant](#rating) | The rating type |
-| data.jumpInterval | `number` | The interval in seconds for the jump forward/backward buttons |
-| data.stopWithApp | `boolean` | Whether the player will be destroyed when the app closes |
-| data.capabilities | `array` of [Capability Constants](#capability) | The media controls that will be enabled |
-| data.notificationCapabilities | `array` of [Capability Constants](#capability) | The buttons that it will show in the notification. Defaults to `data.capabilities`  |
-| data.compactCapabilities | `array` of [Capability Constants](#capability) | The buttons that it will show in the compact notification |
-| data.icon | [Resource Object](#resource-object) | The notification icon |
-| data.playIcon | [Resource Object](#resource-object) | The play icon |
-| data.pauseIcon | [Resource Object](#resource-object) | The pause icon |
-| data.stopIcon | [Resource Object](#resource-object) | The stop icon |
-| data.previousIcon | [Resource Object](#resource-object) | The previous icon |
-| data.nextIcon | [Resource Object](#resource-object) | The next icon |
-| data.rewindIcon | [Resource Object](#resource-object) | The jump backward icon |
-| data.forwardIcon | [Resource Object](#resource-object) | The jump forward icon |
-| data.color | `number` | The notification color in an ARGB hex |
+| data.ratingType | [Rating Constant](#rating) | The rating type | ✓ | ✗ | ✗ |
+| data.jumpInterval | `number` | The interval in seconds for the jump forward/backward buttons | ✓ | ✓ | ✓ |
+| data.stopWithApp | `boolean` | Whether the player will be destroyed when the app closes | ✓ | ✗ | ✗ |
+| data.capabilities | `array` of [Capability Constants](#capability) | The media controls that will be enabled | ✓ | ✓ | ✓ |
+| data.notificationCapabilities | `array` of [Capability Constants](#capability) | The buttons that it will show in the notification. Defaults to `data.capabilities`  | ✓ | ✗ | ✗ |
+| data.compactCapabilities | `array` of [Capability Constants](#capability) | The buttons that it will show in the compact notification | ✓ | ✗ | ✗ |
+| data.icon | [Resource Object](#resource-object) | The notification icon | ✓ | ✗ | ✗ |
+| data.playIcon | [Resource Object](#resource-object) | The play icon | ✓ | ✗ | ✗ |
+| data.pauseIcon | [Resource Object](#resource-object) | The pause icon | ✓ | ✗ | ✗ |
+| data.stopIcon | [Resource Object](#resource-object) | The stop icon | ✓ | ✗ | ✗ |
+| data.previousIcon | [Resource Object](#resource-object) | The previous icon | ✓ | ✗ | ✗ |
+| data.nextIcon | [Resource Object](#resource-object) | The next icon | ✓ | ✗ | ✗ |
+| data.rewindIcon | [Resource Object](#resource-object) | The jump backward icon | ✓ | ✗ | ✗ |
+| data.forwardIcon | [Resource Object](#resource-object) | The jump forward icon | ✓ | ✗ | ✗ |
+| data.color | `number` | The notification color in an ARGB hex | ✓ | ✗ | ✗ |
 
 #### `play()`
 Plays or resumes the current track.
