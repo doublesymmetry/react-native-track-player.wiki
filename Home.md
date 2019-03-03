@@ -1,7 +1,1 @@
-* [[Installation|installation]]
-* [[Getting Started|api]]
-* [[Documentation|documentation]]
-* [[Platform Support|platform-support]]
-* [[Cast Integration|cast-integration]]
-* [[Background Mode|background-mode]]
-* [[Build Preferences|build-preferences]]
+The documentation has been moved to https://react-native-kit.github.io/react-native-track-player/
