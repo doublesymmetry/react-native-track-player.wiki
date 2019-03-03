@@ -1,6 +1,0 @@
-* [[Installation|installation]]
-* [[Getting Started|api]]
-* [[Documentation|documentation]]
-* [[Platform Support|platform-support]]
-* [[Build Preferences|build-preferences]]
-* [[Background Mode|background-mode]]
